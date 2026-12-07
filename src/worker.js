@@ -32,6 +32,13 @@ export default {
       }
       return json({ error: 'ai_failed' }, 502);
     }
+    if (url.pathname === '/api/stt-temp' && env.AI) {
+      const r = await env.ASSETS.fetch(new Request(new URL('/voice/raw.mp3', url)));
+      const buf = new Uint8Array(await r.arrayBuffer());
+      let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(bin), language: 'ar' });
+      return json({ text: out.text, segments: (out.segments || []).map(x => ({ s: x.start, e: x.end, t: x.text, w: (x.words || []).map(w => [w.start, w.end, w.word]) })) });
+    }
     if (url.pathname === '/Index.html' || url.pathname === '/Index') {
       return Response.redirect(new URL('/', url).toString(), 301);
     }
