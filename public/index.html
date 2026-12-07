@@ -658,10 +658,10 @@ Kido:`;
   el.classList.remove('dots');el.textContent=ans;spkBtn(el,ans);$('#msgs').scrollTop=1e9;
   HIST.push('Visitor: '+q,'Kido: '+ans);chips();sfx('pop');
   const ki=$('#chat .ch i');ki.classList.remove('happy');void ki.offsetWidth;ki.classList.add('happy');
-  if(SND)speak(ans,'rounded');
+  if(SND&&$('#chat').classList.contains('on'))speak(ans,'rounded');
 }
 function openChat(){$('#chat').classList.add('on');sfx('chirp');if(!$('#msgs').children.length){const h=addMsg('k',t('hello'));spkBtn(h,t('hello'))}chips();mode();$('#cq').focus()}
-function closeChat(){$('#chat').classList.remove('on')}
+function closeChat(){$('#chat').classList.remove('on');hush()}
 document.querySelectorAll('.hkido,.brand i').forEach(e=>e.onclick=openChat);$('#chatX').onclick=closeChat;
 $('#cf').onsubmit=e=>{e.preventDefault();ask($('#cq').value)};
 (async()=>{try{if(window.claude&&window.claude.use){ai=await window.claude.use('sample')}}catch(e){ai=null}mode()})();
@@ -799,10 +799,31 @@ function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(
 function tone(f1,f2,d,type,vol,dl){const a=ac();if(!a)return;const t0=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.12,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+.03)}
 function noise(d,f1,f2,vol){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const src=a.createBufferSource();src.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.setValueAtTime(f1,a.currentTime);f.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);const g=a.createGain();g.gain.value=vol;src.connect(f);f.connect(g);g.connect(a.destination);src.start()}
 function sfx(k){if(!SND)return;try{if(k==='door'){noise(.75,260,1100,.6);tone(95,55,.3,'sine',.25,.6)}else if(k==='spark'){[1047,1319,1568,2093].forEach((f,i)=>tone(f,f*1.01,.2,'triangle',.07,i*.07))}else if(k==='pop'){tone(480,900,.09,'sine',.07)}else if(k==='step'){tone(170,110,.05,'square',.02)}else if(k==='chirp'){tone(700,1200,.08,'square',.04);tone(1000,1700,.08,'square',.04,.1)}}catch(e){}}
+let VOICES=[];
+function loadV(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}}
+try{if('speechSynthesis' in window){loadV();speechSynthesis.addEventListener('voiceschanged',loadV)}}catch(e){}
+const MALE=/(shakir|hamed|naayf|tarik|maged|hamdan|omar|bassel|fahed|rami|moaz|taim|zayed|guy|andrew|brian|christopher|eric|roger|david|mark|daniel|ryan|george|james|thomas|male)/i;
+const FEMALE=/(salma|zariyah|hoda|amina|layla|fatima|sana|reem|mouna|iman|zira|aria|jenny|samantha|susan|hazel|libby|sonia|michelle|female|woman)/i;
+function pickVoice(lang){
+  if(!VOICES.length)loadV();
+  const sc=v=>{const n=v.name||'';let s=0;if(MALE.test(n))s+=20;if(FEMALE.test(n))s-=20;if(/natural|online|neural|premium|enhanced/i.test(n))s+=6;if(lang==='ar'&&/eg/i.test(v.lang))s+=4;if(lang==='ar'&&/sa|ae/i.test(v.lang))s+=2;if(lang==='en'&&/us|gb/i.test(v.lang))s+=1;if(v.localService===false)s+=1;return s};
+  return VOICES.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang)).sort((a,b)=>sc(b)-sc(a))[0]||null;
+}
+function chunks(x){
+  const parts=x.replace(/\s+/g,' ').match(/[^.!?؟،\n]+[.!?؟،]*/g)||[x];
+  const out=[];parts.forEach(p=>{p=p.trim();if(!p)return;if(out.length&&(out[out.length-1]+' '+p).length<170)out[out.length-1]+=' '+p;else out.push(p)});
+  return out.length?out:[x];
+}
 async function speak(x,voice){
-  const lang=/[\u0600-\u06FF]/.test(x)?'ar':'en';
-  if(TTS){try{await TTS.speak(x,{voice:voice||'rounded',language:lang});return}catch(e){if(e&&e.code==='not_granted')TTS=null;else return}}
-  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=lang==='ar'?'ar-EG':'en-US';const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.pitch=voice==='rounded'?1.35:1;speechSynthesis.speak(u)}}catch(e){}
+  x=String(x||'').trim();if(!x)return;
+  const lang=/[؀-ۿ]/.test(x)?'ar':'en';
+  if(TTS&&lang==='en'){try{await TTS.speak(x,{voice:voice||'rounded',language:'en'});return}catch(e){if(e&&e.code==='not_granted')TTS=null;else return}}
+  try{
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const v=pickVoice(lang);
+    chunks(x).forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:(lang==='ar'?'ar-EG':'en-US');if(v)u.voice=v;u.rate=lang==='ar'?0.9:0.97;u.pitch=voice==='rounded'?1.05:0.9;u.volume=1;speechSynthesis.speak(u)});
+  }catch(e){}
 }
 function hush(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function spkBtn(el,x){const b=document.createElement('button');b.type='button';b.className='spk';b.textContent='▶ '+t('listen');b.onclick=()=>{ac();speak(x,'rounded')};el.appendChild(b)}
