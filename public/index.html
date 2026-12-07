@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Balance Quest</title>
+<meta name="description" content="Mahmoud Breaqa, Accounting Supervisor with 14 years in Egypt, Saudi Arabia and the USA. An interactive CV: walk the road, open each job's door, and ask Kido, his AI calculator, anything about his experience.">
+<meta property="og:title" content="The Balance Quest · Mahmoud Breaqa, Accounting Supervisor">
+<meta property="og:description" content="An interactive CV: 14 years, 8 levels, and an AI assistant that answers any question about his experience.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://balance-quest.mahmoudbreaqa.workers.dev/">
+<meta property="og:image" content="https://balance-quest.mahmoudbreaqa.workers.dev/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5cc8ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 52'%3E%3Crect x='2' y='4' width='36' height='44' rx='9' fill='%23ffc23d' stroke='%231d1a33' stroke-width='3'/%3E%3Crect x='8' y='10' width='24' height='14' rx='3' fill='%231d1a33'/%3E%3Ccircle cx='15' cy='17' r='2.8' fill='%237fe3ff'/%3E%3Ccircle cx='25' cy='17' r='2.8' fill='%237fe3ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -97,17 +107,17 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid var(--coral);outline-
 .stat{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:6px 14px;box-shadow:3px 3px 0 var(--ink);display:flex;gap:10px;align-items:baseline}
 .stat b{font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;white-space:nowrap}
 .stat span{font-size:14px}
-@media(max-width:760px){.stats{display:none!important;position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px 0;max-width:420px}.hchar{width:110px}.hero{min-height:560px}}
+@media(max-width:760px){.hero .castle{display:none}.stats{display:none!important;position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px 0;max-width:420px}.hchar{width:110px}.hero{min-height:600px}}
 </style>
 <section class="hero" id="top">
   <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc0fb"/><stop offset="1" stop-color="#d6f2ff"/></linearGradient>
+    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc0fb"/><stop offset="1" stop-color="#d6f2ff"/></linearGradient>
     <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c84a3"/><stop offset="1" stop-color="#4f4866"/></linearGradient></defs>
-    <rect width="1200" height="560" fill="url(#sk)"/>
+    <rect width="1200" height="560" fill="url(#skyg)"/>
     <circle cx="980" cy="120" r="64" fill="#fff4b8"/><circle cx="980" cy="120" r="92" fill="#fff4b8" opacity=".35"/>
     <g fill="#fff" opacity=".9"><ellipse cx="760" cy="90" rx="70" ry="20"/><ellipse cx="800" cy="76" rx="40" ry="22"/><ellipse cx="300" cy="150" rx="80" ry="18"/><ellipse cx="340" cy="136" rx="44" ry="20"/></g>
     <path d="M0 330 Q200 250 420 300 T820 290 T1200 300 V560 H0Z" fill="#9ad8b2"/>
-    <g transform="translate(400 268) scale(.85)" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round">
+    <g class="castle" transform="translate(400 268) scale(.85)" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round">
       <rect x="10" y="20" width="60" height="40" fill="#ffc23d"/><rect x="0" y="6" width="18" height="54" fill="#ffd56b"/><rect x="62" y="6" width="18" height="54" fill="#ffd56b"/>
       <path d="M0 6h4v-6h4v6h4v-6h4v6h2M62 6h4v-6h4v6h4v-6h4v6h2" fill="none"/><path d="M32 60v-18a8 8 0 0 1 16 0v18" fill="#1d1a33"/><path d="M40 20V4l14 5-14 5" fill="#ff5a4e"/>
     </g>
@@ -240,8 +250,12 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid var(--coral);outline-
   .room,.room.r{grid-column:2}
   .room::after,.room.r::after{inset-inline-start:-38px;inset-inline-end:auto}
   .walker .w{width:44px}.walker .sh{width:34px}
-  .bub{top:24px;inset-inline-start:calc(50% + 14px);font-size:14px}
-  .kbtn{top:92px;inset-inline-start:calc(50% + 12px)}
+  .bub{position:fixed;top:auto;bottom:16px;left:16px;right:16px;inset-inline-start:auto;width:auto;max-width:none;font-size:14.5px;transform-origin:center bottom}
+  .bub::before{display:none}
+  .kbtn{top:96px;left:50%;right:auto;inset-inline-start:auto;transform:translateX(-50%);padding:2px;min-height:44px;width:44px;justify-content:center}
+  .kbtn span{display:none}
+  .kbtn:hover,.kbtn:active{transform:translateX(-50%)}
+  .kbtn svg{width:32px}
 }
 </style>
 <section class="road" id="road">
@@ -486,7 +500,7 @@ const FAQ=[
 {k:['team','lead','manag','mentor','people','فريق','قياده','يدير','اداره','موظفين'],a:['He leads and mentors a five-member finance team at Kreativ (treasury, general ledger and collections) and has held sole disbursement-approval authority since 2023.','بيقود وبيدرّب فريق مالي من 5 في Kreativ (خزينة وأستاذ عام وتحصيل)، وصاحب صلاحية اعتماد الصرف الوحيدة من 2023.']},
 {k:['statement','p&l','profit and loss','trial balance','closing','month-end','قوائم','ميزانيه','ميزان','ارباح','خسائر','اقفال','قائمه الدخل'],a:['Yes. He runs the full cycle from daily entries to the monthly trial balance and quarterly financial statements at Kreativ, did the same in Riyadh and in his remote roles, and prepared the P&L at International Coal & Ferroalloys.','أيوه. في Kreativ ماسك الدورة كاملة من القيد اليومي لميزان المراجعة الشهري والقوائم المالية الربع سنوية، وعمل نفس الكلام في الرياض وفي شغله الـRemote، وكان بيعد قائمة الأرباح والخسائر في الدولية للفحم والسبائك الحديدية.']},
 {k:['payroll','commission','salaries','مرتبات','عمول'],a:['He oversees monthly payroll and sales-commission calculations at Kreativ.','بيشرف على المرتبات الشهرية وحساب عمولات الـSales في Kreativ.']},
-{k:['feasib','npv','irr','investment','project study','جدوى','جدوي','استثمار','مشروع','مشاريع'],a:['Yes. Beyond his day job he has built financial feasibility studies for several projects: a dairy and fattening cattle farm in Hurghada, a camel farm, and a real estate investment model for a New Alamein project. They cover P&L, cash flow, NPV and IRR, sensitivity analysis and exit scenarios, in EGP and USD, so he can tell you when a project makes or loses money.','أيوه. غير شغله الأساسي، عمل دراسات جدوى مالية لأكتر من مشروع: مزرعة مواشي حلّاب وتسمين في الغردقة، ومزرعة جمال، وموديل استثمار عقاري لمشروع في العلمين الجديدة. الدراسات فيها قائمة الدخل والتدفقات النقدية والـNPV والـIRR وتحليل الحساسية وسيناريوهات الخروج بالجنيه والدولار، فيقدر يقولك المشروع هيكسب إمتى أو هيخسر إمتى.']},
+{k:['feasib','npv','irr','project study','جدوى','جدوي','دراسات جدو'],a:['Yes. Beyond his day job he has built financial feasibility studies for several projects: a dairy and fattening cattle farm in Hurghada, a camel farm, and a real estate investment model for a New Alamein project. They cover P&L, cash flow, NPV and IRR, sensitivity analysis and exit scenarios, in EGP and USD, so he can tell you when a project makes or loses money.','أيوه. غير شغله الأساسي، عمل دراسات جدوى مالية لأكتر من مشروع: مزرعة مواشي حلّاب وتسمين في الغردقة، ومزرعة جمال، وموديل استثمار عقاري لمشروع في العلمين الجديدة. الدراسات فيها قائمة الدخل والتدفقات النقدية والـNPV والـIRR وتحليل الحساسية وسيناريوهات الخروج بالجنيه والدولار، فيقدر يقولك المشروع هيكسب إمتى أو هيخسر إمتى.']},
 {k:['tool','software','erp','odoo','zoho','excel','oracle','quickbooks','system','برامج','برنامج','سيستم','اودو','زوهو','اكسل','اوراكل'],a:['Odoo, Oracle (Al-Motakamel), Al-Bayan (SQL), QuickBooks and Zoho, plus advanced Microsoft Excel and Office.','Odoo وOracle (المتكامل) والبيان (SQL) وQuickBooks وZoho، وExcel متقدم وMicrosoft Office.']},
 {k:['educat','degree','universit','cma','certif','study','تعليم','جامعه','شهاده','مؤهل','دراسه'],a:['Bachelor of Commerce (2011) and a Diploma in Cost & Managerial Accounting (2012, grade A-), both from Alexandria University, plus completed the study course for CMA Part 1 (he is not CMA-certified and the CV does not say he passed the exam).','بكالوريوس تجارة (2011) ودبلومة محاسبة التكاليف والإدارية (2012، تقدير A-)، الاتنين من جامعة الإسكندرية، وخلّص دراسة الجزء الأول من CMA.']},
 {k:['notice','start','join','availab','reloc','when','امتي','يبدا','متاح','اشعار','ينتقل','ينضم'],a:['One month’s notice. He is open to relocating within Egypt, to remote roles and to roles in the Gulf.','فترة إشعار شهر. ومستعد ينتقل جوه مصر، أو يشتغل remote، أو في الخليج.']},
@@ -722,7 +736,7 @@ function goRoom(k){
 function mapNodes(){return R.map((r,i)=>({k:String(i),c:r.c,ic:r.ic,b:'LV '+(i+1)+' · '+r.w[L],s:YR[i].endsWith('–')?(L?'من '+YR[i].slice(0,-1):YR[i]+'now'):YR[i]})).concat([{k:'side',c:'#c4b5fd',ic:'portal',b:'✦ '+t('sideT').split(' ·')[0],s:'2020–2026'},{k:'sum',c:'#ffffff',ic:'castle',b:'★ '+t('finish'),s:''}])}
 function drawMap(){
   const box=$('#mapbox');if(!box)return;const W=box.clientWidth;if(!W)return;
-  const N=mapNodes(),cols=W<640?2:5,rows=Math.ceil(N.length/cols),rh=W<640?150:160;box.style.height=(rows*rh)+'px';
+  const N=mapNodes(),cols=W<640?2:W<1000?3:5,rows=Math.ceil(N.length/cols),rh=W<640?150:160;box.style.height=(rows*rh)+'px';
   const P=N.map((n,i)=>{const r=Math.floor(i/cols);let c=i%cols;if(r%2)c=cols-1-c;if(L)c=cols-1-c;return{x:(c+.5)/cols*W,y:r*rh+56}});
   const d='M'+P.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' L');
   box.innerHTML=`<svg viewBox="0 0 ${W} ${rows*rh}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1d1a33" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6b6382" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" stroke-linejoin="round"/></svg>`+
