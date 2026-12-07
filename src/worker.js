@@ -23,7 +23,9 @@ export default {
       messages.push({ role: 'user', content: q });
       for (const model of MODELS) {
         try {
-          const out = await env.AI.run(model, { messages, max_tokens: 900, temperature: 0.4 });
+          const opts = { messages, max_tokens: 1500, temperature: 0.4 };
+          if (model.includes('gemma')) opts.chat_template_kwargs = { enable_thinking: false };
+          const out = await env.AI.run(model, opts);
           const text = String(pick(out)).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^\s*Kido:\s*/i, '').trim();
           if (text) return json({ text, model: model.split('/').pop() });
         } catch (e) { /* try the next model */ }
