@@ -36,7 +36,7 @@ export default {
       return json({ error: 'ai_failed' }, 502);
     }
     if (url.pathname === '/api/tts') {
-      const key = env.ELEVENLABS_API_KEY, voice = env.ELEVENLABS_VOICE_ID;
+      const key = env.ELEVENLABS_API_KEY, voice = env.ELEVENLABS_VOICE_ID || 'UR972wNGq3zluze0LoIp';
       if (request.method === 'GET') return json({ ok: !!(key && voice) });
       if (request.method !== 'POST') return json({ error: 'method' }, 405);
       if (!key || !voice) return json({ error: 'tts_not_configured' }, 503);
