@@ -35,6 +35,23 @@ export default {
       }
       return json({ error: 'ai_failed' }, 502);
     }
+    if (url.pathname === '/api/tts') {
+      const key = env.ELEVENLABS_API_KEY, voice = env.ELEVENLABS_VOICE_ID;
+      if (request.method === 'GET') return json({ ok: !!(key && voice) });
+      if (request.method !== 'POST') return json({ error: 'method' }, 405);
+      if (!key || !voice) return json({ error: 'tts_not_configured' }, 503);
+      if (limited('tts:' + (request.headers.get('cf-connecting-ip') || 'anon'))) return json({ error: 'rate_limited' }, 429);
+      let body; try { body = await request.json(); } catch (e) { return json({ error: 'bad_json' }, 400); }
+      const text = String(body.text || '').replace(/[★▶]/g, '').replace(/\s+/g, ' ').trim().slice(0, 700);
+      if (!text) return json({ error: 'empty' }, 400);
+      const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice) + '?output_format=mp3_44100_64', {
+        method: 'POST',
+        headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
+        body: JSON.stringify({ text, model_id: env.ELEVENLABS_MODEL || 'eleven_flash_v2_5', voice_settings: { stability: 0.5, similarity_boost: 0.75 } })
+      });
+      if (!r.ok) return json({ error: 'tts_failed', status: r.status }, 502);
+      return new Response(r.body, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store' } });
+    }
     if (url.pathname === '/Index.html' || url.pathname === '/Index') {
       return Response.redirect(new URL('/', url).toString(), 301);
     }

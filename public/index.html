@@ -832,8 +832,15 @@ function chunks(x){
   const out=[];parts.forEach(p=>{p=p.trim();if(!p)return;if(out.length&&(out[out.length-1]+' '+p).length<170)out[out.length-1]+=' '+p;else out.push(p)});
   return out.length?out:[x];
 }
+let CLOUDTTS=false;
+(async()=>{try{if(/^https?:/.test(location.protocol)&&!/claudeusercontent|claude\.ai/.test(location.host)){const r=await fetch('/api/tts');if(r.ok){const j=await r.json();CLOUDTTS=!!j.ok}}}catch(e){}})();
+async function cloudSpeak(x){
+  try{const c=new AbortController(),tt=setTimeout(()=>c.abort(),20000);const r=await fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:x}),signal:c.signal});clearTimeout(tt);if(!r.ok)return false;
+    const b=await r.blob();if(!b.size)return false;hush();if(AUD.dataset.blob)URL.revokeObjectURL(AUD.dataset.blob);const u=URL.createObjectURL(b);AUD.dataset.blob=u;AUD.onerror=null;AUD.src=u;await AUD.play();return true}catch(e){return false}
+}
 async function speak(x,voice){
   x=String(x||'').trim();if(!x)return;
+  if(CLOUDTTS&&voice==='rounded'){const ok=await cloudSpeak(x);if(ok)return}
   const lang=/[؀-ۿ]/.test(x)?'ar':'en';
   if(TTS&&lang==='en'){try{await TTS.speak(x,{voice:voice||'rounded',language:'en'});return}catch(e){if(e&&e.code==='not_granted')TTS=null;else return}}
   try{
