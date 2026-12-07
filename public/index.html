@@ -854,9 +854,10 @@ async function speak(x,voice){
 const AUD=new Audio();AUD.preload='none';
 let VMAP=null;
 function vmap(){if(VMAP)return VMAP;VMAP={};const add=(t,n)=>{if(t)VMAP[t]='voice/ar-'+String(n).padStart(2,'0')+'.mp3'};
-  [1,2,3,4,5].forEach(n=>add(IL[1][n-1],n));R.forEach((r,i)=>add(r.k[1],6+i));add('Side Quests! عوالم موازية ونفس البطل.',14);add(T.sumK[1],15);return VMAP}
+  [1,2,3,4,5].forEach(n=>add(IL[1][n-1],n));R.forEach((r,i)=>add(r.k[1],6+i));add('Side Quests! عوالم موازية ونفس البطل.',14);return VMAP}
 function voiceOrSpeak(x,kind){
   const src=vmap()[x];
+  if(!src&&CLOUDTTS&&lang==='ar'){hush();cloudSpeak(x).then(ok=>{if(!ok)speak(x,kind)});return}
   if(!src||!/^https?:/.test(location.protocol)){speak(x,kind);return}
   hush();AUD.onerror=()=>{AUD.onerror=null;speak(x,kind)};AUD.src=src;AUD.currentTime=0;
   const p=AUD.play();if(p&&p.catch)p.catch(()=>{AUD.onerror=null;speak(x,kind)});
