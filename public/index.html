@@ -823,7 +823,9 @@ const FEMALE=/(salma|zariyah|hoda|amina|layla|fatima|sana|reem|mouna|iman|zira|a
 function pickVoice(lang){
   if(!VOICES.length)loadV();
   const sc=v=>{const n=v.name||'';let s=0;if(MALE.test(n))s+=20;if(FEMALE.test(n))s-=20;if(/natural|online|neural|premium|enhanced/i.test(n))s+=6;if(lang==='ar'&&/eg/i.test(v.lang))s+=4;if(lang==='ar'&&/sa|ae/i.test(v.lang))s+=2;if(lang==='en'&&/us|gb/i.test(v.lang))s+=1;if(v.localService===false)s+=1;return s};
-  return VOICES.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang)).sort((a,b)=>sc(b)-sc(a))[0]||null;
+  const best=VOICES.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang)).sort((a,b)=>sc(b)-sc(a))[0]||null;
+  if(lang==='ar'&&best&&!MALE.test(best.name||''))return null;
+  return best;
 }
 function chunks(x){
   const parts=x.replace(/\s+/g,' ').match(/[^.!?؟،\n]+[.!?؟،]*/g)||[x];
@@ -838,6 +840,7 @@ async function speak(x,voice){
     if(!('speechSynthesis' in window))return;
     speechSynthesis.cancel();
     const v=pickVoice(lang);
+    if(lang==='ar'&&!v){noMale();return}
     chunks(x).forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:(lang==='ar'?'ar-EG':'en-US');if(v)u.voice=v;u.rate=lang==='ar'?0.9:0.97;u.pitch=voice==='rounded'?1.05:0.9;u.volume=1;speechSynthesis.speak(u)});
   }catch(e){}
 }
@@ -851,6 +854,7 @@ function voiceOrSpeak(x,kind){
   hush();AUD.onerror=()=>{AUD.onerror=null;speak(x,kind)};AUD.src=src;AUD.currentTime=0;
   const p=AUD.play();if(p&&p.catch)p.catch(()=>{AUD.onerror=null;speak(x,kind)});
 }
+function noMale(){const m=$('#mode');if(m&&$('#chat').classList.contains('on')){m.textContent=L?'مفيش صوت عربي رجالي على الجهاز ده، فكيدو هيكتب بس':'No male Arabic voice on this device, so Kido will type only';setTimeout(()=>mode(),4000)}}
 function hush(){try{AUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function spkBtn(el,x){const b=document.createElement('button');b.type='button';b.className='spk';b.textContent='▶ '+t('listen');b.onclick=()=>{ac();speak(x,'rounded')};el.appendChild(b)}
 function sndLbl(){const b=$('#snd');b.querySelector('span').textContent=SND?t('sndOn'):t('sndOff');b.setAttribute('aria-pressed',SND?'true':'false')}
