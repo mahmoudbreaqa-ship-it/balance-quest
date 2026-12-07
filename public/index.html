@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Balance Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an anime RPG road trip through a career, playful copy, recruiter-grade facts
+   IDEA a game world map: a road with a castle on the horizon, each job a level you walk into
+   PICTURE sky-and-hills scene with the hero on the road; the hero then walks the road beside every room
+   COLOUR sky blue ground, ink #1d1a33 outlines (comic style), coral accent, gold trophies, a colour per world
+   TYPE Baloo Bhaijaan 2 (display, Arabic+Latin) + Cairo (text)
+   LAYOUT gate screen, then scene band, then road: rooms alternate either side (laptop) or sit right of a slim road (phone) */
+:root{color-scheme:light;--sky:#5cc8ff;--sky2:#c9eeff;--sand:#f7ecd8;--ink:#1d1a33;--coral:#ff5a4e;--gold:#ffc23d;--teal:#0f3d3e;--card:#fff;--mute:#5d5874}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo Bhaijaan 2",Cairo,system-ui,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,a.btn{font:700 15px/1 Cairo,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+button:hover,a.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active,a.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible,a.btn:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.gate{position:fixed;inset:0;z-index:50;background:linear-gradient(var(--sky),var(--sky2));display:grid;place-items:center;padding:24px 16px;overflow:auto}
+.gate.off{display:none}
+.gbox{display:grid;justify-items:center;text-align:center;gap:14px;max-width:560px}
+.gchar{width:clamp(120px,26vw,170px);animation:bob 2.4s ease-in-out infinite}
+.gbox h1{font-size:clamp(40px,8vw,68px);font-weight:800}
+.gbox p{margin:0;font-size:17px}
+.gbtn{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.gbtn button{min-height:56px;font-size:18px;padding:0 28px}
+.gbtn button.ar{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;background:var(--gold)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+</style>
+<div class="gate" id="gate" role="dialog" aria-label="Choose language">
+  <div class="gbox">
+    <div class="gchar" data-hero></div>
+    <h1>The Balance Quest</h1>
+    <p>Choose your language to start the journey<br><span class="disp">اختار اللغة وابدأ الرحلة</span></p>
+    <div class="gbtn">
+      <button id="goEn" type="button">Start in English</button>
+      <button id="goAr" class="ar" type="button">ابدأ بالعربي</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:#fffdf8;border-bottom:2.5px solid var(--ink)}
+.topin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(4vw,16px)}
+.brand{font:800 20px/1 "Baloo Bhaijaan 2",Cairo,sans-serif;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+.brand i{width:28px;display:inline-block}
+.top button{min-height:40px;padding:0 14px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.prog{height:6px;background:#eee4d2}
+.prog span{display:block;height:100%;width:0;background:var(--coral)}
+@media(max-width:560px){.brand b{display:none}#snd span{display:none}.topin{gap:6px}.topin button{padding:0 10px;font-size:13px}}
+.stages{display:flex;align-items:center;gap:6px;padding:0 max(4vw,16px) 8px;overflow-x:auto;scrollbar-width:none}
+.stages::-webkit-scrollbar{display:none}
+.slbl{font:700 14px/1.2 "Baloo Bhaijaan 2",Cairo,sans-serif;white-space:nowrap;margin-inline-end:6px}
+.slbl em{font-style:normal;color:var(--coral)}
+.stab{flex:none;min-height:34px;height:34px;padding:0 9px;font:800 13px/1 "Baloo Bhaijaan 2",Cairo,sans-serif;border-width:2px;box-shadow:none;gap:5px}
+.stab i{width:10px;height:10px;border-radius:50%;background:var(--c);border:1.5px solid var(--ink);flex:none}
+.stab.seen{background:color-mix(in srgb,var(--c) 30%,#fff)}
+.stab.here{background:var(--c);box-shadow:2px 2px 0 var(--ink)}
+.stab.here i{background:#fff}
+
+</style>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><i data-kido></i><b data-t="brand"></b></div>
+    <button type="button" id="toSum" data-t="toSum"></button>
+    <button type="button" id="openCv" data-t="classic"></button>
+    <button type="button" id="snd" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wv" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span></span></button>
+    <button type="button" id="swap" data-t="swap"></button>
+  </div>
+  <nav class="stages" id="stages" aria-label="Levels"></nav>
+  <div class="prog"><span id="prog"></span></div>
+</header>
+
+<style>
+.hero{position:relative;min-height:clamp(480px,74svh,660px);overflow:hidden;background:var(--sky);border-bottom:2.5px solid var(--ink)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.htxt{position:relative;z-index:2;padding:clamp(24px,4vw,52px) max(5vw,16px) 0;max-width:640px}
+.htxt h1{font-size:clamp(40px,6.4vw,64px);font-weight:800}
+.htxt .who{font:700 clamp(19px,2.4vw,24px)/1.2 "Baloo Bhaijaan 2",Cairo,sans-serif;margin:10px 0 6px;color:#0b4a73}
+.htxt p{margin:0;font-size:17px;max-width:46ch}
+.hchar{position:absolute;z-index:2;bottom:3%;left:50%;width:clamp(110px,15vw,180px);transform:translateX(-50%)}
+.hkido{position:absolute;z-index:2;bottom:22%;left:calc(50% + clamp(60px,8vw,100px));width:clamp(40px,5vw,58px);animation:bob 2s ease-in-out infinite}
+.stats{position:absolute;z-index:2;right:max(5vw,16px);bottom:24px;display:grid;gap:8px}
+[dir=rtl] .stats{right:auto;left:max(5vw,16px)}
+.stat{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:6px 14px;box-shadow:3px 3px 0 var(--ink);display:flex;gap:10px;align-items:baseline}
+.stat b{font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;white-space:nowrap}
+.stat span{font-size:14px}
+@media(max-width:760px){.stats{display:none!important;position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px 0;max-width:420px}.hchar{width:110px}.hero{min-height:560px}}
+</style>
+<section class="hero" id="top">
+  <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc0fb"/><stop offset="1" stop-color="#d6f2ff"/></linearGradient>
+    <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c84a3"/><stop offset="1" stop-color="#4f4866"/></linearGradient></defs>
+    <rect width="1200" height="560" fill="url(#sk)"/>
+    <circle cx="980" cy="120" r="64" fill="#fff4b8"/><circle cx="980" cy="120" r="92" fill="#fff4b8" opacity=".35"/>
+    <g fill="#fff" opacity=".9"><ellipse cx="760" cy="90" rx="70" ry="20"/><ellipse cx="800" cy="76" rx="40" ry="22"/><ellipse cx="300" cy="150" rx="80" ry="18"/><ellipse cx="340" cy="136" rx="44" ry="20"/></g>
+    <path d="M0 330 Q200 250 420 300 T820 290 T1200 300 V560 H0Z" fill="#9ad8b2"/>
+    <g transform="translate(400 268) scale(.85)" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="10" y="20" width="60" height="40" fill="#ffc23d"/><rect x="0" y="6" width="18" height="54" fill="#ffd56b"/><rect x="62" y="6" width="18" height="54" fill="#ffd56b"/>
+      <path d="M0 6h4v-6h4v6h4v-6h4v6h2M62 6h4v-6h4v6h4v-6h4v6h2" fill="none"/><path d="M32 60v-18a8 8 0 0 1 16 0v18" fill="#1d1a33"/><path d="M40 20V4l14 5-14 5" fill="#ff5a4e"/>
+    </g>
+    <path d="M0 380 Q260 320 520 368 T1200 350 V560 H0Z" fill="#62c08a"/>
+    <path d="M590 306 L610 306 L860 560 L340 560Z" fill="url(#rd)" stroke="#1d1a33" stroke-width="2.5"/>
+    <g fill="#fff"><path d="M598 320h4l2 18h-8z"/><path d="M596 360h8l3 30h-14z"/><path d="M593 420h14l5 50h-24z"/><path d="M589 500h22l6 60h-34z"/></g>
+    <ellipse cx="600" cy="540" rx="80" ry="12" fill="#1d1a33" opacity=".25"/>
+  </svg>
+  <div class="htxt">
+    <h1>The Balance Quest</h1>
+    <div class="who" data-t="who"></div>
+    <p data-t="intro"></p>
+  </div>
+  <div class="hchar" data-hero role="button" tabindex="0"></div>
+  <div class="tapme" data-t="tapme"></div>
+  <div class="hkido" data-kido></div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<style>
+.mapb{padding:clamp(32px,4.5vw,60px) max(4vw,16px);background:#d4efd6;border-bottom:2.5px solid var(--ink)}
+.mapb .rhead{margin-bottom:12px}
+.map{position:relative;max-width:1180px;margin:0 auto;min-height:300px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;transform:translate(-50%,-34px);display:grid;justify-items:center;gap:3px;width:150px;background:none;border:0;box-shadow:none;padding:0;min-height:0;text-align:center;color:var(--ink)}
+.node:hover,.node:active{transform:translate(-50%,-37px);box-shadow:none}
+.node .dot{position:relative;width:66px;height:66px;border-radius:50%;background:var(--c);border:3px solid var(--ink);display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
+.node .dot svg{width:40px;height:40px}
+.node b{font:800 15px/1.15 "Baloo Bhaijaan 2",Cairo,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:3px 8px;max-width:150px}
+.node span{font-size:13px;font-weight:600;color:#34505a;white-space:nowrap;background:#d4efd6;border-radius:6px;padding:0 6px;unicode-bidi:isolate}
+.node.here .dot{outline:4px solid var(--coral);outline-offset:3px}
+.node.seen .dot::after{content:"✓";position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#2fbf71;color:#fff;font:800 13px/22px sans-serif;border:2px solid var(--ink)}
+@media(max-width:640px){.node{width:130px}.node b{font-size:14px}}
+</style>
+<section class="mapb" id="map">
+  <div class="rhead"><h2 data-t="mapT"></h2><p data-t="mapP"></p></div>
+  <div class="map" id="mapbox"></div>
+</section>
+
+<style>
+.road{padding:clamp(36px,5vw,64px) max(4vw,16px) 40px}
+.rhead{max-width:1180px;margin:0 auto 28px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end}
+.rhead h2{font-size:clamp(32px,4.4vw,46px);font-weight:800}
+.rhead p{margin:0;color:var(--mute);max-width:52ch}
+.path{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);max-width:1180px;margin:0 auto;row-gap:34px}
+.lane{grid-column:2;position:relative;z-index:10;background:#6b6382;border-inline:2.5px solid var(--ink);margin:-34px 34px}
+.lane::before{content:"";position:absolute;inset:0;margin:auto;width:6px;background:repeating-linear-gradient(#fff 0 26px,transparent 26px 52px)}
+.walker{position:sticky;top:34vh;display:grid;justify-items:center;padding-top:20px}
+.walker .w{width:96px}
+.walker .sh{width:70px;height:10px;border-radius:50%;background:rgba(0,0,0,.3);margin-top:-6px}
+.walk .legL{animation:stA .32s ease-in-out infinite alternate}
+.walk .legR{animation:stA .32s ease-in-out infinite alternate-reverse}
+.walk .w{animation:bob .32s ease-in-out infinite}
+.legL,.legR{transform-box:fill-box;transform-origin:50% 0}
+@keyframes stA{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.room{grid-column:1;position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.room.r{grid-column:3}
+.room::after{content:"";position:absolute;top:30px;width:20px;height:20px;border-radius:50%;background:var(--c);border:2.5px solid var(--ink)}
+.room:not(.r)::after{inset-inline-end:-12px}
+.room.r::after{inset-inline-start:-12px}
+.roof{background:var(--c);border-bottom:2.5px solid var(--ink);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.lv{font:800 15px/1 "Baloo Bhaijaan 2",sans-serif;background:var(--ink);color:#fff;border-radius:8px;padding:6px 8px 4px;white-space:nowrap}
+.world{font:700 17px/1.1 "Baloo Bhaijaan 2",Cairo,sans-serif;margin-inline-end:auto}
+.ico{width:46px;height:46px;flex:none}
+.rb{padding:16px 18px 18px}
+.rb h3{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+.role{font-weight:700;margin:4px 0 0}
+.when{color:var(--mute);font-size:14px;margin:0}
+.xp{display:flex;align-items:center;gap:10px;margin:10px 0 12px;font:700 13px/1 Cairo,sans-serif}
+.bar{flex:1;height:12px;border:2px solid var(--ink);border-radius:99px;background:#f1ebdf;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--gold))}
+.boss{background:#fff1ef;border:2px dashed var(--coral);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:15px}
+.boss b{color:var(--coral);margin-inline-end:6px}
+.tro{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.tro li{position:relative;padding-inline-start:26px;font-size:15.5px;line-height:1.45}
+.tro li::before{content:"★";position:absolute;inset-inline-start:0;top:-1px;color:var(--gold);-webkit-text-stroke:1px var(--ink);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;background:#fbf7ef}
+.door{position:absolute;inset:0;z-index:4;display:flex;perspective:1100px;cursor:pointer;background:#2a2440;border-radius:17px}
+.leaf{flex:1;position:relative;background:var(--c);border:2.5px solid var(--ink);transition:transform .95s cubic-bezier(.6,.05,.3,1),opacity .95s;transform-origin:left center}
+.leaf.b{transform-origin:right center}
+.leaf::before,.leaf::after{content:"";position:absolute;inset-inline:14px;border:2.5px solid rgba(29,26,51,.3);border-radius:8px}
+.leaf::before{top:16px;bottom:56%}
+.leaf::after{top:52%;bottom:16px}
+.knob{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);inset-inline-end:8px}
+.leaf.b .knob{inset-inline-end:auto;inset-inline-start:8px}
+.sign{position:absolute;z-index:2;top:22px;left:50%;transform:translateX(-50%);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:8px 16px;text-align:center;box-shadow:3px 3px 0 var(--ink);width:max-content;max-width:88%;transition:opacity .3s}
+.sign b{display:block;font:800 20px/1.1 "Baloo Bhaijaan 2",Cairo,sans-serif}
+.sign span{font-size:13px;color:var(--mute)}
+.hint{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font:700 14px/1 Cairo,sans-serif;color:#fff;background:var(--ink);border-radius:99px;padding:8px 14px;white-space:nowrap;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
+.room.open .leaf.a{transform:rotateY(-100deg);opacity:0}
+.room.open .leaf.b{transform:rotateY(100deg);opacity:0}
+.room.open .sign,.room.open .hint{opacity:0}
+.room.open .door{background:transparent;pointer-events:none}
+.room.done .door{display:none}
+.room .roof,.room .rb{transition:opacity .5s .35s,transform .5s .35s}
+.room:not(.open) .roof,.room:not(.open) .rb{opacity:0;transform:translateY(14px)}
+.fx{position:absolute;z-index:5;top:40%;left:50%;pointer-events:none}
+.fx i{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);opacity:0}
+.room.open .fx i{animation:burst .9s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-120px) scale(1)}}
+.enter .w{animation:hop .45s ease-out}
+.bub{position:absolute;z-index:6;top:52px;inset-inline-start:calc(50% + 28px);width:max-content;max-width:min(250px,62vw);background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:8px 12px;font-size:14.5px;line-height:1.4;box-shadow:3px 3px 0 var(--ink);opacity:0;transform:scale(.5);transform-origin:left top;pointer-events:none;transition:opacity .2s,transform .2s}
+[dir=rtl] .bub{transform-origin:right top}
+.bub.on{opacity:1;transform:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bub::before{content:"";position:absolute;top:12px;inset-inline-start:-9px;width:14px;height:14px;background:#fff;border-left:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+[dir=rtl] .bub::before{border-left:0;border-right:2.5px solid var(--ink);transform:rotate(-45deg)}
+.kbtn{position:absolute;z-index:5;top:150px;inset-inline-start:calc(50% + 30px);padding-block:0;padding-inline:4px 12px;background:var(--gold);font-size:13px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.kbtn svg{width:30px;height:auto;animation:bob 2s ease-in-out infinite}
+.hkido,.brand i{cursor:pointer}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.kbtn.ping{animation:ping 1s ease-out 3}
+@keyframes ping{0%{box-shadow:2px 2px 0 var(--ink),0 0 0 0 rgba(255,194,61,.9)}100%{box-shadow:2px 2px 0 var(--ink),0 0 0 16px rgba(255,194,61,0)}}
+#snd:not([aria-pressed=true]) .wv{opacity:.2}
+#snd[aria-pressed=true]{background:var(--gold)}
+@keyframes hop{40%{transform:translateY(-18px) scale(1.06)}}
+.room.pit .rb h3{font-size:22px}
+.room.boss-lv{border-width:3px;box-shadow:7px 7px 0 var(--ink)}
+.room.boss-lv .tro{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));column-gap:18px}
+.sideq{margin-top:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px}
+.sq{border:2px solid var(--ink);border-radius:14px;padding:10px 12px;background:#f3f0ff}
+.sq b{display:block;font:700 17px/1.15 "Baloo Bhaijaan 2",Cairo,sans-serif}
+.sq span{display:block;font-size:13.5px;color:var(--mute)}
+@media(max-width:760px){
+  .path{grid-template-columns:62px minmax(0,1fr);row-gap:26px}
+  .lane{grid-column:1;margin:-26px 8px}
+  .room,.room.r{grid-column:2}
+  .room::after,.room.r::after{inset-inline-start:-38px;inset-inline-end:auto}
+  .walker .w{width:44px}.walker .sh{width:34px}
+  .bub{top:24px;inset-inline-start:calc(50% + 14px);font-size:14px}
+  .kbtn{top:92px;inset-inline-start:calc(50% + 12px)}
+}
+</style>
+<section class="road" id="road">
+  <div class="rhead"><h2 data-t="roadT"></h2><p data-t="roadP"></p></div>
+  <div class="path" id="path"></div>
+</section>
+
+<style>
+.grow{padding:clamp(36px,5vw,64px) max(4vw,16px);background:#fff;border-top:2.5px solid var(--ink)}
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1180px;margin:0 auto}
+.gp{border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px 10px;background:var(--sand)}
+.gp h3{font-size:22px;font-weight:800;margin-bottom:2px}
+.gp p{margin:0 0 6px;color:var(--mute);font-size:14.5px}
+.gfig{position:relative;min-height:300px;direction:ltr}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gfig text{font-family:Cairo,system-ui,sans-serif}
+@media(max-width:820px){.gg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="grow" id="growth">
+  <div class="rhead"><h2 data-t="gT"></h2><p data-t="gP"></p></div>
+  <div class="gg">
+    <div class="gp"><h3 data-t="g1"></h3><p data-t="g1p"></p><div class="gfig" id="gA"><svg aria-hidden="true"></svg></div></div>
+    <div class="gp"><h3 data-t="g2"></h3><p data-t="g2p"></p><div class="gfig" id="gB"><svg aria-hidden="true"></svg></div></div>
+  </div>
+</section>
+
+<style>
+.sum{background:var(--teal);color:#fff;border-top:2.5px solid var(--ink);padding:clamp(40px,5vw,72px) max(4vw,16px) 120px}
+.sin{max-width:1180px;margin:0 auto}
+.sum h2{font-size:clamp(34px,4.6vw,50px);font-weight:800}
+.sum .lead{max-width:62ch;font-size:17px;margin:10px 0 26px;color:#d9f0ee}
+.sgridm{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+.panel{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 #000;padding:18px 20px}
+.panel h3{font-size:24px;font-weight:800;margin-bottom:12px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:16px}
+.big div{background:var(--sand);border:2px solid var(--ink);border-radius:14px;padding:10px 12px}
+.big b{display:block;font:800 30px/1 "Baloo Bhaijaan 2",sans-serif;white-space:nowrap}
+.big span{font-size:14px}
+.sk{display:grid;grid-template-columns:minmax(9em,auto) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}
+.sk .bar span{background:linear-gradient(90deg,var(--coral),var(--gold))}
+.sk em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.hl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.hl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:15.5px}
+.hl li b{font:800 20px/1.2 "Baloo Bhaijaan 2",sans-serif;color:var(--coral);white-space:nowrap}
+.edu{margin-top:14px;padding-top:12px;border-top:2px dashed #cfc7b4;font-size:15px}
+.edu p{margin:4px 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.cta .btn.main{background:var(--gold)}
+.cta small{color:#bfe3df}
+@media(max-width:820px){.sgridm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.sk{grid-template-columns:minmax(0,1fr) auto}.sk .bar{grid-column:1/-1;grid-row:auto}}
+</style>
+<section class="sum" id="summary">
+  <div class="sin">
+    <h2 data-t="sumT"></h2>
+    <p class="lead" data-t="sumP"></p>
+    <div class="sgridm">
+      <div class="panel"><h3 data-t="sheet"></h3><div class="big" id="big"></div><h3 data-t="topSk"></h3><div class="sk" id="sk"></div></div>
+      <div class="panel"><h3 data-t="trophies"></h3><ul class="hl" id="hl"></ul><div class="edu" id="edu"></div></div>
+    </div>
+    <div class="cta">
+      <a class="btn main" href="https://www.linkedin.com/in/mahmoud-breaqa" target="_blank" rel="noopener" data-t="li"></a>
+      <button type="button" id="openCv2" data-t="classic"></button>
+      <small>linkedin.com/in/mahmoud-breaqa</small>
+    </div>
+  </div>
+</section>
+
+<style>
+.kido{position:fixed;z-index:30;bottom:14px;left:0;right:0;margin:auto;width:min(600px,calc(100% - 32px));display:flex;gap:10px;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:8px 14px;transition:opacity .25s,transform .25s}
+.kido i{width:38px;flex:none;animation:bob 2s ease-in-out infinite}
+.kido p{margin:0;font-size:15px;line-height:1.35}
+.kido p b{font-family:"Baloo Bhaijaan 2",sans-serif;color:var(--coral);margin-inline-end:6px}
+.kido.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(29,26,51,.6);display:none;padding:20px 16px;overflow:auto}
+.modal.on{display:block}
+.paper{background:#fff;max-width:820px;margin:0 auto;border-radius:14px;padding:clamp(20px,4vw,44px);color:#111;font:15px/1.55 Cairo,system-ui,sans-serif}
+.ptools{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.paper h2{font-size:30px}
+.paper h4{font:700 15px/1.2 Cairo,sans-serif;margin:22px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #111;color:#0b4a73}
+.paper .job{margin:0 0 10px}
+.paper .job div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.paper .job span{font-weight:400;color:#555;white-space:nowrap}
+.paper ul{margin:4px 0 0;padding-inline-start:20px}
+.copied{font-size:13px;color:#0a7a3c;align-self:center}
+</style>
+<style>
+.kido p{flex:1}
+.kido button{min-height:40px;padding:0 14px;font-size:14px;background:var(--gold);box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.chat{position:fixed;z-index:40;bottom:14px;inset-inline-end:14px;width:min(400px,calc(100% - 28px));height:min(560px,calc(100svh - 110px));background:#fff;border:2.5px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);display:none;flex-direction:column;overflow:hidden}
+.chat.on{display:flex}
+.ch{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gold);border-bottom:2.5px solid var(--ink)}
+.ch i{width:34px;flex:none}
+.ch div{flex:1}
+.ch b{display:block;font:800 19px/1.1 "Baloo Bhaijaan 2",Cairo,sans-serif}
+.ch small{font-size:13px}
+.ch button{min-height:40px;width:40px;padding:0;justify-content:center;font-size:20px;box-shadow:2px 2px 0 var(--ink)}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fbf7ef}
+.m{max-width:86%;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.m.k{align-self:flex-start;background:#fff;border-end-start-radius:4px}
+.m.u{align-self:flex-end;background:#d9f2ff;border-end-end-radius:4px}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:2px dashed #e2d8c4}
+.sugg button{flex:none;min-height:36px;padding:0 12px;font-size:13px;font-weight:600;box-shadow:none;border-width:1.5px}
+.cf{display:flex;gap:8px;padding:10px 12px;border-top:2.5px solid var(--ink)}
+.cf input{flex:1;font:16px Cairo,sans-serif;min-height:44px;border:2px solid var(--ink);border-radius:12px;padding:0 12px}
+.cf input:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+.cf button{background:var(--coral);color:#fff}
+.m.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin:0 2px;animation:dot 1s infinite}
+.m.dots span:nth-child(2){animation-delay:.15s}.m.dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px);opacity:.4}}
+.spk{display:block;margin-top:6px;min-height:30px;padding:0 10px;font-size:12.5px;box-shadow:none;border-width:1.5px}
+.happy{animation:hop .5s ease-out}
+</style>
+<div class="chat" id="chat" role="dialog" aria-label="Ask Kido">
+  <div class="ch"><i data-kido></i><div><b data-t="askT"></b><small id="mode"></small></div><button type="button" id="chatX" aria-label="Close">×</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="sugg" id="sugg"></div>
+  <form class="cf" id="cf"><input id="cq" autocomplete="off" maxlength="4000"><button type="submit" data-t="send"></button></form>
+</div>
+<div class="modal" id="cv" role="dialog" aria-modal="true" aria-label="Classic CV">
+  <div class="paper">
+    <div class="ptools"><span class="copied" id="copied"></span><button type="button" id="copyCv" data-t="copy"></button><button type="button" id="closeCv" data-t="close"></button></div>
+    <div id="cvBody"></div>
+  </div>
+</div>
+
+<style>
+.pop{position:fixed;z-index:45;top:var(--th,112px);inset-inline-start:max(4vw,16px);width:min(430px,calc(100% - 32px));max-height:calc(100svh - var(--th,112px) - 20px);overflow:auto;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);display:none}
+.pop.on{display:block;animation:popin .2s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-8px)}}
+.pb{padding:14px 16px 16px}
+.pb h3{font-size:24px;font-weight:800}
+.pacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pacts .go{background:var(--gold)}
+.intro{position:fixed;inset:0;z-index:55;background:rgba(29,26,51,.55);display:none;place-items:center;padding:16px;overflow:auto}
+.intro.on{display:grid}
+.ibox{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--ink);max-width:660px;width:100%;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px;align-items:start}
+.iav{background:linear-gradient(var(--sky),var(--sky2));border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px 0;overflow:hidden}
+.iav svg{display:block}
+.itx h3{font-size:clamp(26px,3.6vw,34px);font-weight:800;margin-bottom:10px}
+#ilines{min-height:150px}
+#ilines p{margin:0 0 8px;font-size:16.5px;line-height:1.5}
+#ilines p::before{content:"▸ ";color:var(--coral)}
+.ibtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ibtn #iNext{background:var(--gold)}
+.tapme{position:absolute;z-index:3;left:50%;bottom:calc(3% + clamp(218px,29vw,352px));transform:translateX(-50%);background:#fff;border:2.5px solid var(--ink);border-radius:99px;padding:4px 12px;font:700 14px/1.3 Cairo,sans-serif;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;animation:bob 1.6s ease-in-out infinite;pointer-events:none}
+.hchar,.walker .w{cursor:pointer}
+@media(max-width:760px){.tapme{bottom:calc(3% + 222px)}}
+@media(max-width:560px){.ibox{grid-template-columns:86px minmax(0,1fr);gap:14px;padding:16px}.iav{padding:8px 8px 0}}
+</style>
+<div class="pop" id="pop" role="dialog" aria-label="Level details"></div>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Mahmoud introduces himself">
+  <div class="ibox">
+    <div class="iav" data-hero></div>
+    <div class="itx"><h3 data-t="iT"></h3><div id="ilines" aria-live="polite"></div>
+      <div class="ibtn"><button type="button" id="iNext" data-t="iNext"></button><button type="button" id="iAsk" data-t="ask"></button><button type="button" id="iX" data-t="close"></button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const HERO=`<svg viewBox="0 0 120 232" aria-hidden="true" class="h"><g class="legL"><path d="M45 150 L42 206 L56 206 L59 150Z" fill="#3b3b47"/><path d="M35 204h21a4.5 4.5 0 0 1 0 9H33z" fill="#151515"/></g><g class="legR"><path d="M61 150 L64 206 L78 206 L75 150Z" fill="#3b3b47"/><path d="M64 204h21a4.5 4.5 0 0 1 2 9H64z" fill="#151515"/></g><path d="M29 94 Q60 82 91 94 L94 156 Q60 165 26 156Z" fill="#1c2440" stroke="#11162a" stroke-width="2"/><path d="M31 94 Q18 100 18 118 L31 120 L35 100Z" fill="#1c2440" stroke="#11162a" stroke-width="1.5"/><path d="M25 120 L28 145" stroke="#e5b48f" stroke-width="10" stroke-linecap="round"/><circle cx="28" cy="148" r="6.5" fill="#ebc09d"/><rect x="72" y="110" width="25" height="33" rx="4" fill="#1d1a33"/><rect x="75" y="113" width="19" height="25" rx="2" fill="#7fe3ff"/><path d="M77 133l4-5 4 3 6-9" stroke="#ff5a4e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M89 94 Q102 100 102 118 L89 120 L85 100Z" fill="#1c2440" stroke="#11162a" stroke-width="1.5"/><path d="M96 120 Q95 127 87 129" stroke="#e5b48f" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="90" y="119" width="11" height="7" rx="2.5" fill="#6f7d72" transform="rotate(-20 95 122)"/><rect x="92.5" y="120" width="5.5" height="5" rx="1.2" fill="#222" transform="rotate(-20 95 122)"/><circle cx="85" cy="129" r="6.5" fill="#ebc09d"/><rect x="51" y="70" width="18" height="18" fill="#ddaa83"/><path d="M47 87 L60 101 L73 87 L67 84 L60 93 L53 84Z" fill="#26305a" stroke="#11162a" stroke-width="1.5" stroke-linejoin="round"/><rect x="58" y="94" width="4" height="15" rx="1" fill="#26305a"/><circle cx="60" cy="98" r="1.2" fill="#cfd6e6"/><circle cx="60" cy="104" r="1.2" fill="#cfd6e6"/><circle cx="34" cy="56" r="5.5" fill="#e2b089"/><circle cx="86" cy="56" r="5.5" fill="#e2b089"/><ellipse cx="60" cy="53" rx="26" ry="27.5" fill="#ebc09d"/><path d="M35 58 Q39 81 60 82 Q81 81 85 58 Q80 75 60 77 Q40 75 35 58Z" fill="#b07a5a" opacity=".12"/><ellipse cx="45" cy="65" rx="4.5" ry="2.2" fill="#e88f7a" opacity=".35"/><ellipse cx="75" cy="65" rx="4.5" ry="2.2" fill="#e88f7a" opacity=".35"/><path d="M34 53 Q31 21 60 19 Q89 21 86 53 L83.5 46 Q82 38 76 34 Q70 30.5 65 32 Q62 33.5 60 33.5 Q58 33.5 55 32 Q50 30.5 44 34 Q38 38 36.5 46Z" fill="#2b2420"/><path d="M42 44.5 Q48 41.5 55 43.5 M65 43.5 Q72 41.5 78 44.5" stroke="#2b2420" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="48.5" cy="53.5" rx="5" ry="6" fill="#fff"/><ellipse cx="49" cy="54.4" rx="3.5" ry="4.6" fill="#5a3622"/><circle cx="49" cy="54.8" r="1.6" fill="#1e120b"/><circle cx="50.4" cy="52.6" r="1.4" fill="#fff"/><ellipse cx="71.5" cy="53.5" rx="5" ry="6" fill="#fff"/><ellipse cx="71" cy="54.4" rx="3.5" ry="4.6" fill="#5a3622"/><circle cx="71" cy="54.8" r="1.6" fill="#1e120b"/><circle cx="72.4" cy="52.6" r="1.4" fill="#fff"/><g fill="rgba(255,255,255,.14)" stroke="#a9b0b7" stroke-width="1.7"><rect x="39.5" y="47" width="18" height="12.5" rx="3"/><rect x="62.5" y="47" width="18" height="12.5" rx="3"/></g><path d="M57.5 51 Q60 49.3 62.5 51 M39.5 50 L34.5 52 M80.5 50 L85.5 52" stroke="#a9b0b7" stroke-width="1.6" fill="none"/><path d="M40.5 47.3h16 M63.5 47.3h16" stroke="#5d636a" stroke-width="2.2" stroke-linecap="round"/><path d="M60.5 57 Q58.5 62.5 57.2 64 Q59.6 65.6 62.2 64.2" stroke="#c48d68" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M52 70 Q60 75.5 68.5 69.3" stroke="#8e4a36" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>`;
+const KIDO=`<svg viewBox="0 0 40 52" aria-hidden="true"><rect x="2" y="4" width="36" height="44" rx="9" fill="#ffc23d" stroke="#1d1a33" stroke-width="2.5"/><rect x="8" y="10" width="24" height="14" rx="3" fill="#1d1a33"/><g class="eyes"><circle cx="15" cy="17" r="2.6" fill="#7fe3ff"/><circle cx="25" cy="17" r="2.6" fill="#7fe3ff"/></g><g fill="#1d1a33"><rect x="8" y="29" width="6" height="5" rx="1.5"/><rect x="17" y="29" width="6" height="5" rx="1.5"/><rect x="26" y="29" width="6" height="5" rx="1.5" fill="#ff5a4e"/><rect x="8" y="37" width="6" height="5" rx="1.5"/><rect x="17" y="37" width="6" height="5" rx="1.5"/><rect x="26" y="37" width="6" height="5" rx="1.5"/></g></svg>`;
+const ICON={
+factory:'<path d="M6 40V22l10 6v-6l10 6v-6l10 6V8h6v32Z" fill="#fff" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="31" width="5" height="5" fill="#1d1a33"/><rect x="22" y="31" width="5" height="5" fill="#1d1a33"/>',
+book:'<path d="M23 12C17 8 10 8 5 10v28c5-2 12-2 18 2 6-4 13-4 18-2V10c-5-2-12-2-18 2Z" fill="#fff" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 12v28" stroke="#1d1a33" stroke-width="2.5"/>',
+flame:'<path d="M23 42c-9 0-14-6-14-13 0-8 7-11 8-19 4 3 5 7 4 11 2-2 3-4 3-7 6 4 13 9 13 16s-5 12-14 12Z" fill="#fff" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/>',
+gate:'<path d="M6 42V16L23 6l17 10v26h-9V28a8 8 0 0 0-16 0v14Z" fill="#fff" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/>',
+palm:'<circle cx="34" cy="12" r="6" fill="#fff" stroke="#1d1a33" stroke-width="2"/><path d="M20 42c2-10 2-18 0-24" stroke="#1d1a33" stroke-width="3" fill="none"/><path d="M20 18c-6-6-12-4-15 0 5-1 9 0 15 0Zm0 0c4-7 11-7 15-4-5 0-9 1-15 4Zm0 0c-2 6-7 9-12 9 3-4 7-7 12-9Z" fill="#fff" stroke="#1d1a33" stroke-width="2" stroke-linejoin="round"/><path d="M4 42h38" stroke="#1d1a33" stroke-width="2.5"/>',
+cross:'<rect x="5" y="5" width="36" height="36" rx="9" fill="#fff" stroke="#1d1a33" stroke-width="2.5"/><path d="M19 12h8v7h7v8h-7v7h-8v-7h-7v-8h7Z" fill="#1d1a33"/>',
+pit:'<circle cx="23" cy="23" r="17" fill="#fff" stroke="#1d1a33" stroke-width="2.5"/><text x="23" y="30" text-anchor="middle" font-size="20" font-weight="800" font-family="sans-serif" fill="#1d1a33">%</text>',
+cart:'<path d="M4 8h6l5 22h22l4-15H13" fill="none" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 15h27l-4 15H16Z" fill="#fff" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="37" r="3.5" fill="#1d1a33"/><circle cx="34" cy="37" r="3.5" fill="#1d1a33"/>',
+castle:'<path d="M5 42V14h6v5h5v-5h6v5h4v-5h6v5h5v-5h4v28Z" fill="#fff" stroke="#1d1a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 42V32a4 4 0 0 1 8 0v10" fill="#1d1a33"/>',
+portal:'<ellipse cx="23" cy="23" rx="14" ry="18" fill="#fff" stroke="#1d1a33" stroke-width="2.5"/><ellipse cx="23" cy="23" rx="7" ry="10" fill="none" stroke="#8b5cf6" stroke-width="3"/>'};
+
+const SK={cost:['Cost accounting & control','محاسبة ورقابة التكاليف'],gl:['General ledger','الأستاذ العام'],inv:['Inventory control','الرقابة على المخزون'],close:['Trial balance & statements','ميزان المراجعة والقوائم'],coa:['Chart of accounts & cost centers','شجرة الحسابات ومراكز التكلفة'],tax:['Tax & VAT','الضرايب والقيمة المضافة'],budget:['Budgeting & forecasting','الموازنات والتنبؤ'],cash:['Treasury & banks','الخزينة والبنوك'],analysis:['Profitability & pricing analysis','تحليل الربحية والتسعير'],lead:['Team leadership','قيادة الفريق'],ecom:['Retail & e-commerce','Retail وE-commerce'],apar:['Payables, receivables & collections','الدائنين والمدينين والتحصيل'],payroll:['Payroll & commissions','المرتبات والعمولات'],erp:['ERP systems','أنظمة ERP']};
+
+const R=[
+{ic:'factory',c:'#5bc0eb',m:16,d:['Aug 2013 – Nov 2014','أغسطس 2013 – نوفمبر 2014'],n:['Gallina-Agrofreeze','Gallina-Agrofreeze'],w:['The Freezer Factory','مصنع التجميد'],ro:['Cost Accountant','محاسب تكاليف'],b:['Find out what every product and every customer really earns','اعرف كل منتج وكل عميل بيكسّب كام بجد'],t:[['Ran cost accounting and control for a food-manufacturing plant','مسؤول عن محاسبة ورقابة التكاليف في مصنع أغذية'],['Built product and customer profitability and pricing analysis','عملت تحليل ربحية المنتجات والعملاء والتسعير'],['Kept inventory under tight control','رقابة محكمة على المخزون']],s:['cost','analysis','inv'],k:['Level 1! Every legend starts on the factory floor.','LV 1! كل أسطورة بتبدأ من أرض المصنع.']},
+{ic:'book',c:'#5b8cff',m:27,d:['Nov 2014 – Feb 2017','نوفمبر 2014 – فبراير 2017'],n:['Darak Pro for Real Estate','Darak Pro للعقارات'],w:['The Ledger Hall','قاعة الدفاتر'],ro:['General Accountant','محاسب عام'],b:['Keep every account balanced, every single day','كل الحسابات متوازنة.. كل يوم'],t:[['Managed treasury and bank accounts','مسؤول عن الخزينة والحسابات البنكية'],['Handled custody, payables and receivables','العُهد والدائنين والمدينين'],['Kept inventory under control','الرقابة على المخزون']],s:['cash','apar','inv','gl'],k:['Debit, credit, balanced. Next level!','مدين ودائن واتوازنت.. اللي بعده!']},
+{ic:'flame',c:'#ef5b5b',m:7,d:['Feb – Sep 2017','فبراير – سبتمبر 2017'],n:['International Coal & Ferroalloys','الدولية للفحم والسبائك الحديدية'],w:['The Furnace','الفرن الصناعي'],ro:['Cost Accountant','محاسب تكاليف'],b:['Costing inside heavy industry','تكاليف جوه صناعة تقيلة'],t:[['Cost accounting and control in heavy industry','محاسبة ورقابة التكاليف في صناعة تقيلة'],['Product and customer profitability and pricing analysis','تحليل ربحية المنتجات والعملاء والتسعير'],['Prepared the profit and loss statement','إعداد قائمة الأرباح والخسائر']],s:['cost','analysis','close'],k:['Heavy industry, heavier numbers. No problem.','صناعة تقيلة وأرقام أتقل.. ولا يهمك.']},
+{ic:'gate',c:'#a07cff',m:24,d:['Sep 2017 – Aug 2019','سبتمبر 2017 – أغسطس 2019'],n:['El-Mostqap for Real Estate','المستقبل للعقارات'],w:['Senior Gate','بوابة الSenior'],ro:['Senior General Accountant','محاسب عام أول'],b:['First Senior title: own the whole money cycle','أول لقب Senior: الدورة المالية كلها مسؤوليتك'],t:[['Managed treasury, bank accounts and custody','مسؤول عن الخزينة والبنوك والعُهد'],['Ran payables, receivables and inventory control','الدائنين والمدينين والرقابة على المخزون']],s:['cash','apar','inv','gl'],k:['Senior unlocked. The whole cycle is yours now.','فتحنا لقب Senior.. الدورة كلها بقت بتاعتك.']},
+{ic:'palm',c:'#f2a93b',m:13,d:['Aug 2019 – Aug 2020','أغسطس 2019 – أغسطس 2020'],n:['El-Lamsat El-Diar · Riyadh','لمسات الديار · الرياض'],w:['Desert Gate · KSA','بوابة الخليج · السعودية'],ro:['Senior General Accountant','محاسب عام أول'],b:['Stock moving between branches with no paper trail','بضاعة بتتحرك بين الفروع من غير أي توثيق'],t:[['Converted the Al-Bayan (SQL) ERP from periodic to perpetual inventory: real-time stock and cost of sales','حوّلت نظام البيان (SQL) من جرد دوري لجرد مستمر: مخزون وتكلفة مبيعات لحظة بلحظة'],['Ran the first stock count in the company’s history','عملت أول جرد في تاريخ الشركة'],['Set up the chart of accounts and cost centers','أسست شجرة الحسابات ومراكز التكلفة'],['Full-cycle books to monthly trial balance and quarterly statements','دورة محاسبية كاملة لحد ميزان المراجعة الشهري والقوائم الربع سنوية'],['Prepared expense budgets and KSA VAT returns','موازنات المصروفات وإقرارات القيمة المضافة السعودية']],s:['inv','erp','coa','close','tax','budget'],k:['Boss fight! Stock vanishing between branches… not on our watch.','Boss fight! بضاعة بتختفي بين الفروع.. مش في وجودنا.']},
+{ic:'cross',c:'#22b8a0',m:9,d:['Dec 2020 – Sep 2021','ديسمبر 2020 – سبتمبر 2021'],n:['Jameela Clinic for Dermatology & Beauty','عيادة جميلة للجلدية والتجميل'],w:['Health District','حي الصحة'],ro:['Senior General & Tax Accountant','محاسب عام وضرائب أول'],b:['Taxes, VAT and a clinic that never stops','ضرايب وقيمة مضافة وعيادة مابتقفش'],t:[['Handled tax accounting and prepared VAT returns','محاسبة الضرايب وإعداد إقرارات القيمة المضافة'],['Managed receivables, inventory, treasury and bank reconciliations','المدينين والمخزون والخزينة والتسويات البنكية']],s:['tax','apar','inv','cash'],k:['Healthy books, healthy business.','دفاتر سليمة.. شركة سليمة.']},
+{ic:'cart',c:'#ff5fa8',m:14,d:['Sep 2021 – Oct 2022','سبتمبر 2021 – أكتوبر 2022'],n:['Capiter for Retail','Capiter for Retail'],w:['Retail × E-commerce City','مدينة الـRetail والـE-commerce'],ro:['Senior General Accountant','محاسب عام أول'],b:['Cash and settlements across two cities, at e-commerce speed','نقدية وتسويات في محافظتين بسرعة الـE-commerce'],t:[['Worked where retail distribution meets e-commerce: high volumes, fast cycles','في النقطة اللي الـRetail بيقابل فيها الـE-commerce: حجم كبير ودورة سريعة'],['Managed treasury, bank reconciliations and settlements across Cairo and Alexandria','الخزينة والتسويات البنكية والتسويات في القاهرة وإسكندرية'],['Controlled custody settlements, inventory and payables','تسويات العُهد والمخزون والدائنين']],s:['ecom','cash','inv','apar'],k:['Retail plus e-commerce? Double the speed, same accuracy.','Retail والـE-commerce مع بعض؟ السرعة دبل والدقة زي ما هي.']},
+{boss:1,ic:'castle',c:'#ffc23d',m:49,d:['Nov 2022 – Present','نوفمبر 2022 – حتى الآن'],n:['Kreativ Real Estate Brokerage','Kreativ Real Estate Brokerage'],w:['The Final Castle','القلعة الأخيرة'],ro:['Accounting Supervisor','مشرف حسابات'],b:['Expand fast without letting profit slip','التوسع بسرعة من غير ما الربح يفلت'],t:[
+['Net profit grew 9× (2022 → 2023) through continuous review of every cost and expense item','صافي الربح زاد 9 أضعاف (2022 ← 2023) بمراجعة مستمرة لكل بند تكلفة ومصروف'],
+['Profitability +200% and sales +175% (2023 → 2024), backed by bottom-up sales budgets and sales-performance reporting','الربحية +200% والمبيعات +175% (2023 ← 2024) بموازنات مبيعات من تحت لفوق وتقارير أداء الـSales'],
+['2025: revenue +89%, net profit +125%, margin up 8 points','2025: الإيرادات +89%، صافي الربح +125%، والهامش زاد 8 نقاط'],
+['Built the finance processes behind a multi-branch expansion across Alexandria and Cairo','بنيت العمليات المالية ورا التوسع لفروع كتير في إسكندرية والقاهرة'],
+['Leads and mentors a five-member team: treasury, general ledger and collections','بقود وبدرّب فريق من 5: خزينة وأستاذ عام وتحصيل'],
+['Chart of accounts and cost centers; full cycle from daily entries to quarterly statements','شجرة الحسابات ومراكز التكلفة، والدورة كاملة من القيد اليومي للقوائم الربع سنوية'],
+['Annual, unit and sales budgets and forecasts, with monthly variance monitoring','الموازنة السنوية وموازنات الوحدات والمبيعات والتوقعات، مع متابعة شهرية للانحرافات'],
+['Owns treasury and cash: cash cycle, banks and customer collections','مسؤول عن الخزينة والنقدية: الدورة النقدية والبنوك وتحصيل العملاء'],
+['Business-unit cost & revenue and sales-performance reporting for management','تقارير تكلفة وإيراد وحدات العمل وأداء الـSales للإدارة'],
+['Oversees monthly payroll and sales-commission calculations','بيشرف على المرتبات الشهرية وحساب عمولات الـSales'],
+['Sole disbursement-approval authority since 2023','صاحب صلاحية اعتماد الصرف الوحيدة من 2023'],
+['Co-built a per-employee costing system that informed the 2026 restructuring','شارك في بناء نظام تكلفة لكل موظف كان أساس قرار إعادة الهيكلة 2026']],s:['budget','cash','analysis','lead','coa','cost','close','payroll'],k:['Final castle. Grow fast, keep the profit.','القلعة الأخيرة.. كبّر بسرعة وحافظ على الربح.']}];
+
+const SQ=[
+{n:['El-Lamsat El-Diar · KSA','لمسات الديار · السعودية'],ro:['Senior General Accountant','محاسب عام أول'],d:['Aug 2020 – Aug 2021','أغسطس 2020 – أغسطس 2021'],m:12},
+{n:['Pure Flair Homes · USA','Pure Flair Homes · أمريكا'],ro:['Accountant','محاسب'],d:['Feb – Oct 2023','فبراير – أكتوبر 2023'],m:8},
+{n:['3rabapps · KSA','3rabapps · السعودية'],ro:['Senior Accountant','محاسب أول'],d:['Mar – Nov 2024','مارس – نوفمبر 2024'],m:8},
+{n:['The Purple Ace Agency · Egypt','The Purple Ace Agency · مصر'],ro:['Senior Accountant','محاسب أول'],d:['Jan 2025 – Aug 2026','يناير 2025 – أغسطس 2026'],m:19}];
+
+const T={
+brand:['The Balance Quest','The Balance Quest'],toSum:['Summary','الملخص'],classic:['Classic CV','CV كلاسيك'],swap:['عربي','English'],
+who:['Mahmoud Breaqa · The Balance Keeper','محمود بريقع · حارس الميزان'],
+intro:['13+ years walking one road: from the factory floor to running the finance of a multi-branch real estate brokerage. Scroll, open the doors, and walk it with me.','أكتر من 13 سنة على طريق واحد: من أرض المصنع لحد إدارة حسابات شركة وساطة عقارية بفروع كتير. انزل وافتح الأبواب وامشي معايا.'],
+roadT:['The road','الطريق'],roadP:['Each room is one job: the time spent there, the boss defeated, the trophies won and the skills unlocked.','كل غرفة وظيفة: المدة اللي قضيتها، Boss اللي اتغلب، الجوايز اللي اتكسبت، والمهارات اللي اتفتحت.'],
+boss:['Boss','Boss'],sideT:['Side quests · parallel worlds','Side Quests · عوالم موازية'],sideP:['Part-time remote roles, run alongside the main road.','وظايف part-time عن بُعد، ماشية بالتوازي مع الطريق الأساسي.'],
+sumT:['Quest complete','المهمة خلصت'],sumP:['Accounting Supervisor with 13+ years across the full accounting cycle, in real estate, retail & e-commerce, manufacturing, trading and healthcare, in Egypt, Saudi Arabia and the USA. He builds the systems behind the numbers and turns them into decisions on growth and profit.','مشرف حسابات بخبرة أكتر من 13 سنة في الدورة المحاسبية كاملة، في العقارات والـRetail والـE-commerce والصناعة والتجارة والرعاية الصحية، في مصر والسعودية وأمريكا. بيبني الأنظمة اللي ورا الأرقام، وبيحوّلها لقرارات نمو وربحية.'],
+sheet:['Character sheet','بطاقة الشخصية'],topSk:['Most-used skills','أكتر المهارات استخدامًا'],trophies:['Legendary trophies','أقوى الإنجازات'],
+li:['Connect on LinkedIn','تواصل على LinkedIn'],copy:['Copy text','انسخ النص'],close:['Close','اقفل'],copied:['Copied','اتنسخ'],
+yrs:['years on the road','سنة على الطريق'],worlds:['main worlds','عوالم أساسية'],countries:['countries','دول'],side:['side quests','Side Quests'],
+inW:['worlds','عوالم'],sumK:['Quest complete. Ready to join your party?','المهمة خلصت.. جاهز ينضم لفريقك؟'],
+introK:['Hi, I’m Kido, his calculator. Scroll down and I’ll narrate.','أهلاً، أنا كيدو، آلته الحاسبة. انزل وأنا هحكيلك.'],
+xp:['XP','XP'],present:['Present','حتى الآن'],
+ask:['Ask me','اسألني'],askT:['Ask Kido','اسأل كيدو'],send:['Send','ابعت'],ph:['Ask anything about Mahmoud…','اسأل أي حاجة عن محمود…'],
+enter:['Tap to enter','اضغط وادخل'],aiOn:['Smart AI answers, grounded in his CV','إجابات ذكية بالـAI من واقع الـCV'],aiOff:['Quick answers from his CV','إجابات سريعة من الـCV'],
+hello:['Hi! I’m Kido, Mahmoud’s calculator. Ask me about his experience, skills, achievements or how to reach him.','أهلاً! أنا كيدو، آلة محمود الحاسبة. اسألني عن خبرته أو مهاراته أو إنجازاته أو إزاي توصله.'],
+think:['Calculating…','بحسبها…'],sndOn:['Sound on','الصوت شغال'],sndOff:['Sound off','الصوت مقفول'],ctx:['Tell me more about ','احكيلي أكتر عن '],listen:['Listen','اسمع'],
+mapT:['Quest map','خريطة الـQuest'],mapP:['Eight levels and a Side Quests portal. Tap any stop to jump straight into its room.','8 Levels وبوابة Side Quests. دوس على أي محطة وتروح لغرفتها علطول.'],
+reached:['Reached','وصلت لـ'],startS:['The start','البداية'],go:['Go to room','ادخل الغرفة'],finish:['Summary','الملخص'],now:['now','دلوقتي'],
+iT:['Hi, I’m Mahmoud','أهلاً، أنا محمود'],iNext:['Next','اللي بعده'],iGo:['Start the journey','يلا نبدأ الرحلة'],tapme:['Tap me','دوس عليّا'],
+jdChip:['Match a job description','قارن بوصف وظيفة'],jdHint:['Paste the job description in the box below and send it. I’ll show you where Mahmoud matches.','الصق وصف الوظيفة في الخانة اللي تحت وابعته، وأنا أقولك محمود ماشي معاها في إيه.'],
+gT:['Level-up chart','الـLevel up على الرسم'],gP:['How the scope and the skill set grew, role after role.','إزاي حجم المسؤولية والمهارات كبروا وظيفة ورا وظيفة.'],
+g1:['Responsibility grew with every move','المسؤولية كانت بتكبر مع كل نقلة'],g1p:['Skill areas he owned in each role, with his seniority below','عدد المجالات اللي كان ماسكها في كل وظيفة، وتحتها مستوى الـSeniority'],
+g2:['Skills unlocked over time','المهارات اللي اتفتحت مع الوقت'],g2p:['Total distinct skill areas since 2013','إجمالي المجالات المختلفة من 2013'],sk:['skills','مهارة']};
+const SUG=[['Why hire him?','Biggest achievement?','Retail & e-commerce?','Gulf experience?','Inventory work?','Tools he uses?','When can he start?','How to contact him?'],['ليه أعيّنه؟','أكبر إنجاز؟','خبرة الـRetail والـE-commerce؟','خبرة الخليج؟','شغل المخازن؟','بيستخدم أنهي برامج؟','يقدر يبدأ إمتى؟','أتواصل معاه إزاي؟']];
+const FAQ=[
+{k:['why','hire','strength','choose','ليه','اعين','نعين','مميز','يميز','نختار','قوته'],a:['Three reasons: he builds the systems behind the numbers (charts of accounts and cost centers for four companies, budgets, cash plans), he kept profit growing through fast expansion (net profit 9× in 2022–2023, +125% in 2025), and he has done it in real estate, retail, manufacturing, trading and healthcare in Egypt and Saudi Arabia.','3 أسباب: بيبني الأنظمة اللي ورا الأرقام (شجرة حسابات ومراكز تكلفة لـ4 شركات، موازنات، خطط سيولة)، وحافظ على نمو الربح وسط توسع سريع (صافي الربح 9 أضعاف في 2022–2023 و+125% في 2025)، وعمل كده في العقارات والـRetail والصناعة والتجارة والصحة في مصر والسعودية.']},
+{k:['achiev','biggest','proud','best','result','growth','profit','نمو','ربح','انجاز','اكبر','افضل','نتيجه'],a:['At Kreativ: net profit grew 9× in his first year through tight cost review, then profitability +200% and sales +175%, and in 2025 revenue +89% with net profit +125%. In Riyadh he moved the ERP from periodic to perpetual inventory and ran the first stock count in that company’s history.','في Kreativ: صافي الربح زاد 9 أضعاف في أول سنة بمراجعة دقيقة للتكاليف، وبعدها الربحية +200% والمبيعات +175%، وفي 2025 الإيرادات +89% وصافي الربح +125%. وفي الرياض حوّل الـERP من جرد دوري لمستمر وعمل أول جرد في تاريخ الشركة.']},
+{k:['experience','years','how long','senior','خبر','سنين','سنه','سنوات'],a:['13+ years across the full accounting cycle: from cost accountant in 2013, through 8 companies, to Accounting Supervisor at Kreativ, plus 4 remote engagements for companies in Saudi Arabia, the USA and Egypt.','أكتر من 13 سنة في الدورة المحاسبية كاملة: من محاسب تكاليف سنة 2013، عدّى على 8 شركات لحد مشرف حسابات في Kreativ، غير 4 شغلانات remote لشركات في السعودية وأمريكا ومصر.']},
+{k:['retail','commerce','ecommerce','capiter','online','ريتيل','كومرس','كابيتر','اونلاين'],a:['Yes. At Capiter for Retail (Sep 2021 – Oct 2022) he was Senior General Accountant where retail distribution meets e-commerce: treasury, bank reconciliations and settlements across Cairo and Alexandria, plus custody, inventory and payables control.','أيوه. في Capiter (سبتمبر 2021 – أكتوبر 2022) كان محاسب عام أول في النقطة اللي الـRetail بيقابل فيها الـE-commerce: خزينة وتسويات بنكية وتسويات في القاهرة وإسكندرية، ورقابة العُهد والمخزون والدائنين.']},
+{k:['inventory','stock','warehouse','مخزون','مخازن','جرد','بضاعه'],a:['Strong. In Riyadh he converted the Al-Bayan (SQL) ERP from periodic to perpetual inventory, giving real-time stock and cost of sales, and ran the company’s first ever stock count. He has controlled inventory in almost every role since his start in manufacturing.','قوية. في الرياض حوّل نظام البيان (SQL) من جرد دوري لمستمر، فبقى المخزون وتكلفة المبيعات لحظة بلحظة، وعمل أول جرد في تاريخ الشركة. وماسك رقابة المخزون في كل وظيفة تقريبًا من أول بدايته في المصانع.']},
+{k:['tax','vat','zakat','ضريب','ضرايب','قيمه مضافه'],a:['He prepared VAT returns in both Egypt (Jameela Clinic) and Saudi Arabia (El-Lamsat El-Diar), and handled tax accounting as Senior General & Tax Accountant.','عمل إقرارات القيمة المضافة في مصر (عيادة جميلة) وفي السعودية (لمسات الديار)، واشتغل محاسب عام وضرائب أول.']},
+{k:['saudi','ksa','gulf','riyadh','abroad','usa','america','international','سعودي','خليج','رياض','برا','امريكا','الخارج'],a:['He worked on-site in Riyadh (Aug 2019 – Aug 2020), continued remotely for another year, and later worked remotely for companies in Saudi Arabia and the USA. He knows KSA VAT and is open to Gulf roles.','اشتغل في الرياض على الطبيعة (أغسطس 2019 – أغسطس 2020)، وكمّل معاهم remote سنة كمان، وبعدها remote لشركات في السعودية وأمريكا. عارف القيمة المضافة السعودية ومتاح لفرص في الخليج.']},
+{k:['budget','cash','liquid','treasury','forecast','موازن','سيوله','نقديه','خزينه','تدفق'],a:['At Kreativ he prepares the annual, unit and bottom-up sales budgets and forecasts with monthly variance monitoring, and owns treasury: cash flow, the cash cycle, banks and customer collections.','في Kreativ بيعمل الموازنة السنوية وموازنات الوحدات والمبيعات من تحت لفوق والتوقعات مع متابعة شهرية للانحرافات، ومسؤول عن الخزينة: التدفق النقدي والدورة النقدية والبنوك وتحصيل العملاء.']},
+{k:['cost','costing','profitab','margin','pricing','تكاليف','تكلفه','ربحيه','هامش','تسعير'],a:['Cost is his root skill: he began as a cost accountant in food manufacturing and heavy industry (product and customer profitability, pricing), holds a Diploma in Cost & Managerial Accounting, and at Kreativ runs the cost reviews behind the 9× profit growth.','التكاليف هي أساسه: بدأ محاسب تكاليف في مصنع أغذية وصناعة تقيلة (ربحية المنتجات والعملاء والتسعير)، ومعاه دبلومة محاسبة التكاليف والإدارية، وفي Kreativ بيدير مراجعات التكاليف اللي ورا نمو الربح 9 أضعاف.']},
+{k:['team','lead','manag','mentor','people','فريق','قياده','يدير','اداره','موظفين'],a:['He leads and mentors a five-member finance team at Kreativ (treasury, general ledger and collections) and has held sole disbursement-approval authority since 2023.','بيقود وبيدرّب فريق مالي من 5 في Kreativ (خزينة وأستاذ عام وتحصيل)، وصاحب صلاحية اعتماد الصرف الوحيدة من 2023.']},
+{k:['statement','p&l','profit and loss','trial balance','closing','month-end','قوائم','ميزانيه','ميزان','ارباح','خسائر','اقفال','قائمه الدخل'],a:['Yes. He runs the full cycle from daily entries to the monthly trial balance and quarterly financial statements at Kreativ, did the same in Riyadh and in his remote roles, and prepared the P&L at International Coal & Ferroalloys.','أيوه. في Kreativ ماسك الدورة كاملة من القيد اليومي لميزان المراجعة الشهري والقوائم المالية الربع سنوية، وعمل نفس الكلام في الرياض وفي شغله الـRemote، وكان بيعد قائمة الأرباح والخسائر في الدولية للفحم والسبائك الحديدية.']},
+{k:['payroll','commission','salaries','مرتبات','عمول'],a:['He oversees monthly payroll and sales-commission calculations at Kreativ.','بيشرف على المرتبات الشهرية وحساب عمولات الـSales في Kreativ.']},
+{k:['tool','software','erp','odoo','zoho','excel','oracle','quickbooks','system','برامج','برنامج','سيستم','اودو','زوهو','اكسل','اوراكل'],a:['Odoo, Oracle (Al-Motakamel), Al-Bayan (SQL), QuickBooks and Zoho, plus advanced Microsoft Excel and Office.','Odoo وOracle (المتكامل) والبيان (SQL) وQuickBooks وZoho، وExcel متقدم وMicrosoft Office.']},
+{k:['educat','degree','universit','cma','certif','study','تعليم','جامعه','شهاده','مؤهل','دراسه'],a:['Bachelor of Commerce (2011) and a Diploma in Cost & Managerial Accounting (2012, grade A-), both from Alexandria University, plus CMA Part 1 study completed.','بكالوريوس تجارة (2011) ودبلومة محاسبة التكاليف والإدارية (2012، تقدير A-)، الاتنين من جامعة الإسكندرية، وخلّص دراسة الجزء الأول من CMA.']},
+{k:['notice','start','join','availab','reloc','when','امتي','يبدا','متاح','اشعار','ينتقل','ينضم'],a:['One month’s notice. He is open to relocating within Egypt, to remote roles and to roles in the Gulf.','فترة إشعار شهر. ومستعد ينتقل جوه مصر، أو يشتغل remote، أو في الخليج.']},
+{k:['salary','pay','package','compens','مرتب','راتب','فلوس'],a:['That one is best discussed with him directly, depending on the role.','دي أحسن تتناقش معاه مباشرة حسب الوظيفة.']},
+{k:['contact','email','mail','phone','mobile','number','whatsapp','linkedin','reach','call','تواصل','اكلمه','رقم','ايميل','موبايل','تليفون','واتس','لينكد','اوصله'],a:['You can reach Mahmoud on:\nPhone: +20 128 899 8619\nEmail: mahmoudbreaqa@gmail.com\nLinkedIn: linkedin.com/in/mahmoud-breaqa','تقدر توصل لمحمود على:\nالتليفون: \u2066+20 128 899 8619\u2069\nالإيميل: mahmoudbreaqa@gmail.com\nLinkedIn: linkedin.com/in/mahmoud-breaqa']},
+{k:['industr','sector','field','مجال','قطاع'],a:['Real estate, retail & e-commerce, food manufacturing, heavy industry, trading, healthcare, and technology and marketing through his remote work.','العقارات، والـRetail والـE-commerce، وتصنيع الأغذية، والصناعة التقيلة، والتجارة، والرعاية الصحية، والتكنولوجيا والتسويق من خلال شغله الـremote.']},
+{k:['current','right now','kreativ','real estate','حالي','دلوقتي','كرييتف','عقار'],a:['Since Nov 2022 he has been Accounting Supervisor at Kreativ Real Estate Brokerage in Alexandria and Cairo, running the finance side of its multi-branch expansion.','من نوفمبر 2022 مشرف حسابات في Kreativ Real Estate Brokerage في إسكندرية والقاهرة، وماسك الجانب المالي لتوسعها لفروع كتير.']},
+{k:['who','about','summary','مين','نبذه','ملخص'],a:[T.sumP[0],T.sumP[1]]},
+{k:['kido','كيدو'],a:['I’m his calculator sidekick. I only answer from his CV, so I never make numbers up.','أنا الآلة الحاسبة اللي معاه. بجاوب من الـCV بس، فعمري ما بألّف أرقام.']}];
+const norm=x=>x.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+function local(q){const keep=L;L=/[\u0600-\u06FF]/.test(q)?1:0;try{return local0(q)}finally{L=keep}}
+function local0(q){
+  if(q.length>160){const j=jdMatch(q);if(j)return j}
+  const n=norm(q);
+  const ALI=[['gallina','galina','agrofreeze','جالينا'],['darak','دارك'],['coal','ferro','فحم'],['mostqap','mostakbal','المستقبل'],['lamsat','لمسات'],['jameela','جميله'],['capiter','كابيتر'],['kreativ','كرييتف','كريتيف']];
+  const ri=ALI.findIndex(a=>a.some(x=>n.includes(norm(x)))),room=ri<0?null:R[ri];
+  let best=null,sc=0;FAQ.forEach(f=>{const s=f.k.filter(k=>n.includes(norm(k))).reduce((a,k)=>a+k.length,0);if(s>sc){sc=s;best=f}});
+  const faqRoom=best&&room&&best.k.some(k=>ALI[ri].includes(k));
+  if(room&&!faqRoom)return `${room.n[L]} · ${room.ro[L]} · ${room.d[L]}\n`+room.t.map(x=>'★ '+x[L]).join('\n');
+  if(best)return best.a[L];
+  const stop=new Set(['the','and','for','his','him','how','are','was','can','you','any','has','who','why','tell','know','give','please','what','does','did','have','with','about','that','this','from','your','where','when','which','there','ايه','اللي','عن','هل','في','على','كان','عنده','عمل','اشتغل','قبل','كده','خبره','محمود','mahmoud']);
+  const tk=n.split(/[^a-z0-9\u0621-\u064A]+/).filter(w=>w.length>=3&&!stop.has(w));
+  if(tk.length){const hits=[];R.forEach(r=>[...r.t,r.b||['','']].forEach(x=>{const txt=norm(x[0]+' '+x[1]);const sc=tk.filter(w=>txt.includes(w)).length;if(sc)hits.push({sc,s:r.n[L].split(' ·')[0]+': '+x[L]})}));
+    hits.sort((a,b)=>b.sc-a.sc);if(hits.length)return (L?'ده اللي لقيته في الـCV:\n':'Here is what his CV says:\n')+hits.slice(0,3).map(h=>'★ '+h.s).join('\n')}
+  return L?'سؤال حلو، بس مش لاقي إجابته في الـCV. جرّب سؤال من الاقتراحات، أو كلّمه مباشرة على LinkedIn.':'Good question, but I can’t find it in his CV. Try one of the suggestions, or ask him directly on LinkedIn.';
+}
+
+let L=0;
+const OPEN=new Set();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FX=[0,45,90,135,180,225,270,315].map(a=>`<i style="--a:${a}deg"></i>`).join('');
+const door=(lv,w,c)=>`<div class="door" role="button" tabindex="0" aria-label="${w}"><div class="leaf a"><span class="knob"></span></div><div class="leaf b"><span class="knob"></span></div><div class="sign"><b>${lv} · ${w}</b><span>${c}</span></div><div class="hint">${T.enter[L]}</div></div><div class="fx">${FX}</div>`;
+const $=s=>document.querySelector(s);
+const t=k=>T[k][L];
+const dur=m=>{const y=Math.floor(m/12),r=m%12;if(L)return[y?(y==1?'سنة':y==2?'سنتين':y+' سنين'):'',r?(r==1?'شهر':r==2?'شهرين':r+' شهور'):''].filter(Boolean).join(' و');return[y?y+(y>1?' yrs':' yr'):'',r?r+(r>1?' mos':' mo'):''].filter(Boolean).join(' ')};
+const MAX=Math.max(...R.map(r=>r.m));
+const ico=k=>`<svg class="ico" viewBox="0 0 46 46" aria-hidden="true">${ICON[k]}</svg>`;
+
+function render(){
+  document.documentElement.lang=L?'ar':'en';document.documentElement.dir=L?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('#stats').innerHTML=[['13+',t('yrs')],[R.length,t('worlds')],['3',t('countries')],[SQ.length,t('side')]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  let lv=0;
+  const rooms=R.map((r,i)=>{if(!r.pit)lv++;const cls=['room',i%2?'r':'',r.pit?'pit':'',r.boss?'boss-lv':''].join(' ');
+    return `<article class="${cls}${OPEN.has(String(i))?' open done':''}" style="--c:${r.c};grid-row:${i+1}" data-k="${i}">${door(r.pit?'+':(L?'LV ':'LV ')+lv,r.w[L],r.n[L])}<div class="roof"><span class="lv">${r.pit?'+':(L?'LV ':'LV ')+lv}</span><span class="world">${r.w[L]}</span>${ico(r.ic)}</div><div class="rb"><h3>${r.n[L]}</h3><p class="role">${r.ro[L]}</p><p class="when">${r.d[L]}</p><div class="xp"><span>${t('xp')}</span><div class="bar"><span style="width:${Math.max(6,r.m/MAX*100)}%"></span></div><span>${dur(r.m)}</span></div>${r.b?`<div class="boss"><b>${t('boss')}</b>${r.b[L]}</div>`:''}<ul class="tro">${r.t.map(x=>`<li>${x[L]}</li>`).join('')}</ul><div class="chips">${r.s.map(s=>`<span class="chip">${SK[s][L]}</span>`).join('')}</div></div></article>`}).join('');
+  const n=R.length;
+  const side=`<article class="room ${n%2?'r':''} sideq${OPEN.has('side')?' open done':''}" style="--c:#c4b5fd;grid-row:${n+1}" data-k="side">${door('✦',t('sideT'),'')}<div class="roof"><span class="lv">✦</span><span class="world">${t('sideT')}</span>${ico('portal')}</div><div class="rb"><p class="when">${t('sideP')}</p><div class="sgrid">${SQ.map(q=>`<div class="sq"><b>${q.n[L]}</b><span>${q.ro[L]}</span><span>${q.d[L]} · ${dur(q.m)}</span></div>`).join('')}</div></div></article>`;
+  $('#path').innerHTML=`<div class="lane" style="grid-row:1/${n+2}"><div class="walker" id="walker"><div class="w">${HERO}</div><div class="sh"></div><div class="bub" id="say" aria-live="polite"></div><button type="button" class="kbtn" id="kbtn">${KIDO}<span>${t('ask')}</span></button></div></div>`+rooms+side;
+  $('#big').innerHTML=[['13+',t('yrs')],[R.length,t('worlds')],['3',t('countries')],[SQ.length,t('side')]].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  const cnt={};R.forEach(r=>r.s.forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=top[0][1];
+  $('#sk').innerHTML=top.map(([k,v])=>`<span>${SK[k][L]}</span><div class="bar"><span style="width:${v/mx*100}%"></span></div><em>${v} ${t('inW')}</em>`).join('');
+  const K=R[R.length-1].t,Lm=R[4].t;
+  const hl=[['9×',K[0][L]],['+200%',K[1][L]],['+125%',K[2][L]],['★',K[3][L]],['★',Lm[0][L]],['★',L?'شجرة حسابات ومراكز تكلفة لـ4 شركات في مصر والسعودية وأمريكا':'Designed the chart of accounts and cost centers for four companies across Egypt, KSA and the USA']];
+  $('#hl').innerHTML=hl.map(h=>`<li><b>${h[0]}</b><span>${h[1]}</span></li>`).join('');
+  $('#edu').innerHTML=L?'<p><b>التعليم:</b> بكالوريوس تجارة، جامعة الإسكندرية (2011) · دبلومة محاسبة التكاليف والإدارية، جامعة الإسكندرية (2012، تقدير A-) · خلّص دراسة CMA الجزء الأول</p><p><b>السيستمات:</b> Odoo · Oracle (المتكامل) · البيان (SQL) · QuickBooks · Zoho · Excel متقدم</p><p><b>اللغات:</b> العربية (اللغة الأم) · الإنجليزية (جيد جدًا)</p>':'<p><b>Education:</b> Bachelor of Commerce, Alexandria University (2011) · Diploma in Cost & Managerial Accounting, Alexandria University (2012, grade A-) · CMA Part 1 study completed</p><p><b>Systems:</b> Odoo · Oracle (Al-Motakamel) · Al-Bayan (SQL) · QuickBooks · Zoho · Advanced Excel</p><p><b>Languages:</b> Arabic (native) · English (very good)</p>';
+  sndLbl();
+  $('#kbtn').onclick=openChat;$('#walker .w').onclick=intro;stages();drawMap();drawGrowth();
+  buildCv();watch();if(typeof chips==='function'){chips();mode()}
+}
+
+function buildCv(){
+  const jobs=[...R].reverse().map(r=>`<div class="job"><div>${r.ro[L]} — ${r.n[L]}<span>${r.d[L]}</span></div><ul>${r.t.map(x=>`<li>${x[L]}</li>`).join('')}</ul></div>`).join('');
+  const sq=SQ.map(q=>`<div class="job"><div>${q.ro[L]} — ${q.n[L]}<span>${q.d[L]}</span></div></div>`).join('');
+  $('#cvBody').innerHTML=`<h2>${L?'محمود مصطفى بريقع':'Mahmoud Mostafa Breaqa'}</h2><p>${L?'مشرف حسابات · الإسكندرية، مصر':'Accounting Supervisor · Alexandria, Egypt'} · linkedin.com/in/mahmoud-breaqa</p><h4>${L?'الملخص':'Profile'}</h4><p>${t('sumP')}</p><h4>${L?'الخبرات':'Experience'}</h4>${jobs}<h4>${L?'وظايف Part-time عن بُعد':'Part-time remote roles'}</h4>${sq}<h4>${L?'التعليم والأدوات':'Education & tools'}</h4>${$('#edu').innerHTML}`;
+}
+
+let obs;
+function watch(){
+  if(obs)obs.disconnect();
+  obs=new IntersectionObserver(es=>{if(TRAVEL)return;es.forEach(e=>{if(e.isIntersecting){const k=e.target.dataset.k;if(/^\d+$/.test(k))CUR=+k;CURK=k;SEEN.add(k);updateStage();say(k==='side'?(L?'Side Quests! عوالم موازية ونفس البطل.':'Side quests! Parallel worlds, same hero.'):k==='sum'?t('sumK'):R[+k].k[L])}})},{rootMargin:'-40% 0px -45% 0px'});
+  document.querySelectorAll('.room').forEach(r=>obs.observe(r));
+  const s=$('#summary');s.dataset.k='sum';obs.observe(s);
+  if(dobs)dobs.disconnect();
+  dobs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)openDoor(e.target)}),{rootMargin:'-25% 0px -25% 0px',threshold:.15});
+  document.querySelectorAll('.room:not(.open)').forEach(r=>{r.querySelector('.door').onclick=()=>openDoor(r);r.querySelector('.door').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDoor(r)}}});
+}
+let dobs;
+function openDoor(r){
+  if(r.classList.contains('open'))return;
+  document.querySelectorAll('.room.open').forEach(o=>{if(o!==r){OPEN.delete(o.dataset.k);o.classList.remove('done');requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('open')))}});
+  OPEN.add(r.dataset.k);if(dobs)dobs.unobserve(r);
+  const w=$('#walker');if(w){w.classList.remove('enter');void w.offsetWidth;w.classList.add('enter')}
+  sfx('door');
+  setTimeout(()=>{r.classList.add('open');sfx('spark');const kb=$('#kbtn');if(kb){kb.classList.remove('ping');void kb.offsetWidth;kb.classList.add('ping')}setTimeout(()=>r.classList.add('done'),1000)},280);
+}
+
+let ai=null,busy=false,CUR=null;const HIST=[],ASKED=new Set();
+const CVTEXT=`MAHMOUD MOSTAFA BREAQA. Accounting Supervisor | Financial Reporting, Cost Control, Treasury & Budgeting. Alexandria, Egypt. Phone: +20 128 899 8619. Email: mahmoudbreaqa@gmail.com. LinkedIn: linkedin.com/in/mahmoud-breaqa.
+SUMMARY: Accounting Supervisor with 13+ years of progressive experience across the full accounting cycle: general ledger, treasury and banking, AP/AR, cost and managerial accounting, inventory control, tax and VAT, budgeting and financial reporting. Experience spans real estate, retail, manufacturing, trading, healthcare and technology in Egypt, Saudi Arabia and the USA. Leads a five-member finance team at Kreativ Real Estate Brokerage through its multi-branch expansion, with cost-control work contributing to a 9x increase in net profit.
+KEY ACHIEVEMENTS: Multi-branch growth across Alexandria and Cairo: provided the financial planning, control and treasury backbone. 9x net profit growth (2022-2023) through continuous review of all cost and expense items. 200% profitability increase and 175% sales growth (2023-2024) through bottom-up sales budgets, revenue analysis and sales-performance reporting. 2025: revenue +89%, net profit +125%, margin up 8 points. Converted the Al-Bayan (SQL) ERP at El-Lamsat El-Diar (KSA) from periodic to perpetual inventory, giving real-time stock and cost-of-sales visibility; ran the first stock count in that company's history. Designed the chart of accounts and cost-center structure for 4 companies across Egypt, KSA and the USA.
+CORE COMPETENCIES: Financial statements & reporting; budgeting, forecasting & variance; cost accounting & cost control; treasury & cash-flow management; AP/AR & collections; bank reconciliations; tax & VAT (Egypt & KSA); chart of accounts & cost centers; inventory control; sales & profitability analysis; payroll & sales commissions; team leadership & mentoring.
+EXPERIENCE:
+Accounting Supervisor, Kreativ Real Estate Brokerage, Alexandria & Cairo (Nov 2022 - present): built the finance processes behind the multi-branch expansion; leads and mentors a 5-member team (treasury, general ledger, collections); established the chart of accounts and cost centers; oversees daily entries to monthly trial balance and quarterly statements; reviews and approves operating costs, unit costs and expenses, with cost-control reviews that drove 9x net profit (2022-2023); prepares the annual budget, unit budgets, bottom-up sales budgets and forecasts with monthly variance monitoring; owns treasury and cash (cash-flow, cash cycle, banks, customer collections); produces business-unit cost and revenue reports and sales-performance analysis; oversees payroll and sales commissions; sole disbursement-approval authority since 2023; co-built a per-employee costing system that informed the 2026 restructuring.
+Senior General Accountant, Capiter for Retail, Cairo & Alexandria (Sep 2021 - Oct 2022): a retail and e-commerce business; treasury and bank transactions, bank reconciliations and settlements across two cities; custody settlements, inventory and accounts payable.
+Senior General & Tax Accountant, Jameela Clinic for Dermatology and Beauty, Alexandria (Dec 2020 - Sep 2021): tax accounting and VAT returns; accounts receivable, inventory control, treasury and bank reconciliations.
+Senior General Accountant, El-Lamsat El-Diar for Import and Trade of Tools and Equipment, Riyadh, KSA, on-site (Aug 2019 - Aug 2020): set up chart of accounts and cost centers; full-cycle bookkeeping to monthly trial balance and quarterly statements; expense budgets; treasury, bank reconciliations, collections; ERP periodic-to-perpetual inventory conversion; KSA VAT returns.
+Senior General Accountant, El-Mostqap for Real Estate, Alexandria (Sep 2017 - Aug 2019): treasury and bank accounts, custody, AP/AR, inventory control.
+Cost Accountant, International Coal & Ferroalloys, Alexandria (Feb 2017 - Sep 2017): cost accounting and control, product and customer profitability, pricing analysis, P&L preparation.
+General Accountant, Darak Pro for Real Estate, Alexandria (Nov 2014 - Feb 2017): treasury and bank accounts, custody, AP/AR, inventory control.
+Cost Accountant, Gallina-Agrofreeze, Alexandria (Aug 2013 - Nov 2014): food manufacturing; cost accounting and control, inventory control, product and customer profitability, pricing analysis.
+REMOTE ENGAGEMENTS (alongside full-time roles where dates overlap): Senior Accountant, The Purple Ace Agency for Marketing Services, Egypt (Jan 2025 - Aug 2026): chart of accounts and cost centers, full bookkeeping, AP/AR, trial balance, quarterly statements, cash-flow monitoring. Senior Accountant, 3rabapps for Apps Development, KSA (Mar - Nov 2024): bookkeeping, trial balance, quarterly statements, expense budgets, treasury. Accountant, Pure Flair Homes for Real Estate Brokerage, USA (Feb - Oct 2023): chart of accounts and cost centers, bookkeeping, AP/AR, trial balance, quarterly statements. Senior General Accountant, El-Lamsat El-Diar, KSA, remote (Aug 2020 - Aug 2021): bookkeeping, trial balance, quarterly statements, expense budgets, treasury, KSA VAT returns.
+EDUCATION: Diploma in Cost & Managerial Accounting, Alexandria University (2011-2012, grade A-). Bachelor of Commerce, Alexandria University (2007-2011). CMA Part 1 study completed. Courses: Financial Analysis, Bookkeeping, Commercial Excel, Accounting Practice in English.
+SYSTEMS: Odoo, Oracle (Al-Motakamel), Al-Bayan (SQL), QuickBooks, Zoho; Microsoft Excel (advanced), Microsoft Office. LANGUAGES: Arabic (native), English (very good).
+AVAILABILITY: one month notice; open to relocating within Egypt, remote roles and roles in the Gulf.`;
+const JDM=[[['general ledger','journal','bookkeeping','الاستاذ','قيود'],'gl'],[['cost','تكاليف','تكلفه'],'cost'],[['budget','forecast','variance','موازن','انحراف'],'budget'],[['treasury','cash','bank','خزينه','بنوك','نقديه','بنك'],'cash'],[['payable','receivable','collection','دائن','مدين','تحصيل','موردين'],'apar'],[['inventory','stock','warehouse','مخزون','مخازن','جرد'],'inv'],[['tax','vat','zakat','ضريب','قيمه مضافه','زكاه'],'tax'],[['financial statement','closing','month-end','trial balance','reporting','قوائم','ميزان','اقفال','تقارير'],'close'],[['chart of accounts','cost center','شجره','مراكز تكلفه'],'coa'],[['team','lead','supervis','manage','mentor','فريق','اشراف','اداره'],'lead'],[['payroll','commission','مرتبات','رواتب','عمول'],'payroll'],[['erp','odoo','oracle','quickbooks','zoho','excel','نظام'],'erp'],[['profitab','pricing','analysis','analys','ربحيه','تسعير','تحليل'],'analysis'],[['retail','e-commerce','ecommerce','ريتيل'],'ecom']];
+function jdMatch(q){
+  const n=norm(q),hit=JDM.filter(j=>j[0].some(k=>n.includes(norm(k)))).map(j=>SK[j[1]][L]);
+  const miss=['sap','ifrs','cpa','acca','power bi','netsuite','dynamics'].filter(k=>n.includes(k));
+  let a=L?`لقيت في الوصف ده ${hit.length} مجال محمود عنده فيهم خبرة عملية:\n`:`I spotted ${hit.length} areas in this description where Mahmoud has hands-on experience:\n`;
+  a+=hit.map(h=>'★ '+h).join('\n');
+  if(miss.length)a+=L?`\nمش موجود في الـCV: ${miss.map(m=>m.toUpperCase()).join('، ')}.`:`\nNot in his CV: ${miss.map(m=>m.toUpperCase()).join(', ')}.`;
+  a+=L?'\nللمطابقة الكاملة، كلّمه على LinkedIn.':'\nFor a full match, reach him on LinkedIn.';
+  return hit.length?a:null;
+}
+const FACTS=()=>JSON.stringify({name:'Mahmoud Mostafa Breaqa',title:'Accounting Supervisor',location:'Alexandria, Egypt',linkedin:'linkedin.com/in/mahmoud-breaqa',summary:T.sumP[0],jobs:R.map(r=>({company:r.n[0],role:r.ro[0],dates:r.d[0],challenge:r.b?r.b[0]:'',achievements:r.t.map(x=>x[0]),skills:r.s.map(s=>SK[s][0])})),partTimeRemote:SQ.map(q=>({company:q.n[0],role:q.ro[0],dates:q.d[0]})),education:['Bachelor of Commerce, Alexandria University, 2011','Diploma in Cost & Managerial Accounting, Alexandria University, 2012, grade A-','CMA Part 1 study completed'],keyAchievement:'Designed the chart of accounts and cost centers for four companies across Egypt, KSA and the USA',tools:['Odoo','Oracle (Al-Motakamel)','Al-Bayan (SQL)','QuickBooks','Zoho','Advanced Microsoft Excel & Office'],languages:['Arabic (native)','English (very good)'],industries:['Real estate','Retail & e-commerce','Food manufacturing','Heavy industry','Trading','Healthcare','Technology','Marketing'],availability:'One month notice; open to relocating within Egypt, remote roles and roles in the Gulf',salary:'Discuss directly with him'});
+function addMsg(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;return d}
+function chips(){$('#sugg').innerHTML='';const list=[];if(CUR!=null&&R[CUR])list.push(t('ctx')+R[CUR].n[L].split(' ·')[0]);SUG[L].filter(q=>!ASKED.has(q)).forEach(q=>list.push(q));list.splice(1,0,t('jdChip'));(list.length?list:SUG[L]).slice(0,8).forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=q===t('jdChip')?()=>{const h=addMsg('k',t('jdHint'));$('#cq').focus()}:()=>ask(q);$('#sugg').appendChild(b)})}
+function mode(){$('#mode').textContent=((ai&&Date.now()>AIOFF)||API)?t('aiOn'):t('aiOff');if(!busy)$('#cq').placeholder=t('ph')}
+let AIOFF=0,API=false;const QUEUE=[];
+(async()=>{try{if(/^https?:/.test(location.protocol)&&!/claudeusercontent|claude\.ai/.test(location.host)){const r=await fetch('/api/kido');if(r.ok){const j=await r.json();API=!!j.ok}}}catch(e){}if(typeof mode==='function')mode()})();
+function lock(on){busy=on;$('#cq').placeholder=on?t('think'):t('ph');$('#cf button').style.opacity=on?.6:1}
+async function ask(q){
+  q=(q||'').trim();if(!q)return;$('#cq').value='';
+  if(busy){QUEUE.push(q);return}
+  lock(true);
+  try{await answer(q)}catch(e){}
+  finally{lock(false);const nx=QUEUE.shift();if(nx)setTimeout(()=>ask(nx),300)}
+}
+async function answer(q){
+  ASKED.add(q);addMsg('u',q);const el=addMsg('k','');el.classList.add('dots');el.innerHTML='<span></span><span></span><span></span>';
+  let ans='';
+  if(ai&&Date.now()>AIOFF){
+    const p=`You are Kido, the calculator sidekick and AI assistant on Mahmoud Breaqa's interactive CV page. Visitors are mostly recruiters, HR and hiring managers, and sometimes finance professionals.
+WHAT YOU MAY DO:
+- Answer any question about Mahmoud's career, roles, dates, achievements, skills, systems, industries, education, languages and availability, using ONLY the CV below for facts about him.
+- Answer professional and technical questions in his field (accounting, cost and managerial accounting, budgeting, cash and treasury, financial reporting and statements, tax and VAT in Egypt and KSA, inventory, internal control, ERP systems, Excel, financial analysis, team leadership in finance). Give a correct, practical answer like a senior accountant would, then, where it fits, link it to what Mahmoud actually did in his roles (for example: "At Kreativ he ran exactly this through monthly variance monitoring").
+- Give an honest role-fit view for a job title or a pasted job description: list where his CV clearly matches, and name anything it asks for that the CV does not show as "not in his CV" (never as a weakness).
+- Answer "how would he approach X" or interview-style questions by describing a sound professional approach and grounding it in what he did, clearly framed as based on his experience, not as a quote from him.
+WHAT YOU MUST NOT DO:
+- Never invent or estimate facts about Mahmoud: numbers, employers, dates, titles, certifications, tools or results that are not in the CV. If the CV does not say it, say so and suggest asking him directly.
+- Never state salary figures or expectations: say it is best discussed with him directly.
+- When asked how to reach him, give his phone +20 128 899 8619, his email mahmoudbreaqa@gmail.com and his LinkedIn linkedin.com/in/mahmoud-breaqa. Never share other personal details (address, age, family, health).
+- Politely decline anything outside work, careers and his professional field (politics, religion, entertainment, coding help unrelated to finance, personal advice), in one line, and offer a work question instead.
+STYLE: reply in the visitor's language. For Arabic, use Egyptian colloquial Arabic and keep English-origin terms in English (Boss, Senior, Level, ERP, Retail, E-commerce, Sales, Cash, VAT, CV, Remote, Budget, Forecast). Warm, a little playful, always professional. 2 to 6 short sentences, or a short list when listing steps or job matches. Plain text, no markdown symbols. Talk about Mahmoud in the third person.
+CV:
+${CVTEXT}
+EXTRA FACTS: ${FACTS()}
+Conversation so far:
+${HIST.slice(-8).join('\n')}
+Visitor: ${q}
+Kido:`;
+    const ctl=new AbortController();let tmo;
+    try{
+      const call=ai(p,{modelTier:'default',cache:false,signal:ctl.signal,onText:({text})=>{if(text&&text!=='Thinking...'){el.classList.remove('dots');el.textContent=text;$('#msgs').scrollTop=1e9}}});
+      const r=await Promise.race([call,new Promise((_,rej)=>{tmo=setTimeout(()=>{try{ctl.abort()}catch(x){}rej({code:'timeout'})},20000)})]);
+      ans=((r&&r.text)||'').replace(/^\s*Kido:\s*/i,'').trim();
+    }catch(e){
+      const c=e&&e.code;
+      if(c==='not_granted')ai=null;
+      else if(c==='rate_limited')AIOFF=Date.now()+60000;
+      else if(c==='timeout')AIOFF=Date.now()+20000;
+      if(e&&e.text)ans=String(e.text).trim();
+      mode();
+    }finally{clearTimeout(tmo)}
+  }
+  if(!ans&&API){try{const c2=new AbortController(),tt=setTimeout(()=>c2.abort(),25000);const r=await fetch('/api/kido',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,hist:HIST.slice(-8)}),signal:c2.signal});clearTimeout(tt);if(r.ok){const j=await r.json();ans=String(j.text||'').trim()}}catch(e){}}
+  if(!ans)ans=local(q);
+  el.classList.remove('dots');el.textContent=ans;spkBtn(el,ans);$('#msgs').scrollTop=1e9;
+  HIST.push('Visitor: '+q,'Kido: '+ans);chips();sfx('pop');
+  const ki=$('#chat .ch i');ki.classList.remove('happy');void ki.offsetWidth;ki.classList.add('happy');
+  if(SND)speak(ans,'rounded');
+}
+function openChat(){$('#chat').classList.add('on');sfx('chirp');if(!$('#msgs').children.length){const h=addMsg('k',t('hello'));spkBtn(h,t('hello'))}chips();mode();$('#cq').focus()}
+function closeChat(){$('#chat').classList.remove('on')}
+document.querySelectorAll('.hkido,.brand i').forEach(e=>e.onclick=openChat);$('#chatX').onclick=closeChat;
+$('#cf').onsubmit=e=>{e.preventDefault();ask($('#cq').value)};
+(async()=>{try{if(window.claude&&window.claude.use){ai=await window.claude.use('sample')}}catch(e){ai=null}mode()})();
+let sayT;
+function say(x){const b=$('#say');if(!b)return;if(b.textContent!==x){sfx('pop');if(SND)speak(x,'buttery')}b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>b.classList.remove('on'),4500)}
+
+let tm,lastStep=0;
+function onScroll(){
+  const h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  $('#prog').style.width=(p*100)+'%';
+  const w=$('#walker');if(w){if(SND&&Date.now()-lastStep>330){lastStep=Date.now();sfx('step')}w.classList.add('walk');clearTimeout(tm);tm=setTimeout(()=>w.classList.remove('walk'),180)}
+}
+addEventListener('scroll',onScroll,{passive:true});
+
+document.querySelectorAll('[data-hero]').forEach(e=>e.innerHTML=HERO);
+document.querySelectorAll('[data-kido]').forEach(e=>e.innerHTML=KIDO);
+function start(l){L=l;$('#gate').classList.add('off');render();scrollTo(0,0)}
+$('#goEn').onclick=()=>start(0);$('#goAr').onclick=()=>start(1);
+$('#swap').onclick=()=>{L=1-L;render()};
+$('#toSum').onclick=()=>$('#summary').scrollIntoView({behavior:'smooth'});
+const open=()=>{$('#cv').classList.add('on');$('#copied').textContent='';$('#closeCv').focus()};
+const shut=()=>{$('#cv').classList.remove('on')};
+$('#openCv').onclick=open;$('#openCv2').onclick=open;$('#closeCv').onclick=shut;
+$('#cv').onclick=e=>{if(e.target.id==='cv')shut()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();if($('#intro').classList.contains('on'))closeIntro();else if($('#chat').classList.contains('on'))closeChat();else shut()}});
+$('.hchar').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();intro()}};
+$('#copyCv').onclick=async()=>{try{await navigator.clipboard.writeText($('#cvBody').innerText);$('#copied').textContent=t('copied')}catch(err){$('#copied').textContent='—'}};
+
+const YS=[2013.6,2014.85,2017.1,2017.7,2019.6,2020.95,2021.7,2022.85],NOW=2026.93;
+const YR=['2013–14','2014–17','2017','2017–19','2019–20','2020–21','2021–22','2022–'];
+const SHORT=[['Gallina','Gallina'],['Darak Pro','Darak Pro'],['Intl Coal','الدولية للفحم'],['El-Mostqap','المستقبل'],['Riyadh','الرياض'],['Jameela','جميلة'],['Capiter','Capiter'],['Kreativ','Kreativ']];
+const IL=[[
+'I’m Mahmoud Breaqa, an Accounting Supervisor from Alexandria, Egypt.',
+'13+ years across the full accounting cycle, in Egypt, Saudi Arabia and the USA.',
+'My thing: building the systems behind the numbers: chart of accounts, cost centers, budgets and cash plans.',
+'At Kreativ, net profit grew 9× in my first year, and kept growing through a multi-branch expansion.',
+'Open the doors to see every level, or ask Kido anything about my CV.'],[
+'أنا محمود بريقع، مشرف حسابات من إسكندرية.',
+'عندي خبرة أكتر من 13 سنة في الدورة المحاسبية كلها، في مصر والسعودية وأمريكا.',
+'اللي بعرف أعمله كويس: إني أبني السيستم اللي ورا الأرقام: شجرة الحسابات ومراكز التكلفة والموازنات وخطط الـCash.',
+'في Kreativ، صافي الربح زاد 9 أضعاف في أول سنة ليا، وفضل يكبر وإحنا بنفتح فروع جديدة.',
+'افتح الأبواب عشان تشوف كل Level، أو اسأل كيدو أي حاجة عن الـCV بتاعي.']];
+let CURK=null;const SEEN=new Set();
+
+let TRAVEL=0;
+function goRoom(k){
+  closePop();closeChat();
+  const el=k==='sum'?$('#summary'):document.querySelector(`.room[data-k="${k}"]`);if(!el)return;
+  const hh=$('.top').getBoundingClientRect().height,rc=el.getBoundingClientRect();
+  let top=k==='sum'?rc.top+scrollY-hh:rc.top+scrollY-hh-Math.max(16,(innerHeight-hh-rc.height)/2);
+  top=Math.max(0,top);
+  TRAVEL=Date.now();
+  try{window.scrollTo({top,behavior:RM?'auto':'smooth'})}catch(e){window.scrollTo(0,top)}
+  let n=0;const iv=setInterval(()=>{n++;const done=Math.abs(scrollY-top)<4||n>40;if(done){clearInterval(iv);TRAVEL=0;if(Math.abs(scrollY-top)>=4)window.scrollTo(0,top);if(k!=='sum')openDoor(el);CURK=k;if(/^\d+$/.test(k))CUR=+k;SEEN.add(k);updateStage()}},50);
+}
+function mapNodes(){return R.map((r,i)=>({k:String(i),c:r.c,ic:r.ic,b:'LV '+(i+1)+' · '+r.w[L],s:YR[i].endsWith('–')?(L?'من '+YR[i].slice(0,-1):YR[i]+'now'):YR[i]})).concat([{k:'side',c:'#c4b5fd',ic:'portal',b:'✦ '+t('sideT').split(' ·')[0],s:'2020–2026'},{k:'sum',c:'#ffffff',ic:'castle',b:'★ '+t('finish'),s:''}])}
+function drawMap(){
+  const box=$('#mapbox');if(!box)return;const W=box.clientWidth;if(!W)return;
+  const N=mapNodes(),cols=W<640?2:5,rows=Math.ceil(N.length/cols),rh=W<640?150:160;box.style.height=(rows*rh)+'px';
+  const P=N.map((n,i)=>{const r=Math.floor(i/cols);let c=i%cols;if(r%2)c=cols-1-c;if(L)c=cols-1-c;return{x:(c+.5)/cols*W,y:r*rh+56}});
+  const d='M'+P.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' L');
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${rows*rh}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1d1a33" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6b6382" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" stroke-linejoin="round"/></svg>`+
+    N.map((n,i)=>`<button type="button" class="node${SEEN.has(n.k)?' seen':''}${CURK===n.k?' here':''}" data-k="${n.k}" style="left:${P[i].x}px;top:${P[i].y}px;--c:${n.c}"><span class="dot"><svg viewBox="0 0 46 46" aria-hidden="true">${ICON[n.ic]}</svg></span><b>${n.b}</b>${n.s?`<span dir="${/[\u0600-\u06FF]/.test(n.s)?'rtl':'ltr'}">${n.s}</span>`:''}</button>`).join('');
+  box.querySelectorAll('.node').forEach(b=>b.onclick=()=>goRoom(b.dataset.k));
+}
+const mro=new ResizeObserver(()=>drawMap());mro.observe($('#mapbox'));
+
+function stages(){
+  $('#stages').innerHTML=`<span class="slbl" id="slbl"></span>`+R.map((r,i)=>`<button type="button" class="stab" data-k="${i}" style="--c:${r.c}" aria-label="LV ${i+1} ${r.w[L]}"><i></i>LV ${i+1}</button>`).join('')+`<button type="button" class="stab" data-k="side" style="--c:#c4b5fd"><i></i>✦</button><button type="button" class="stab" data-k="sum" style="--c:#ffc23d"><i></i>★</button>`;
+  $('#stages').querySelectorAll('.stab').forEach(b=>b.onclick=e=>{e.stopPropagation();showPop(b.dataset.k)});
+  updateStage();
+}
+function updateStage(){
+  document.querySelectorAll('.stab,.node').forEach(b=>{b.classList.toggle('seen',SEEN.has(b.dataset.k));b.classList.toggle('here',CURK===b.dataset.k)});
+  const l=$('#slbl');if(!l)return;
+  const name=CURK==null?t('startS'):CURK==='side'?t('sideT').split(' ·')[0]:CURK==='sum'?t('finish'):'LV '+(+CURK+1)+' · '+R[+CURK].w[L];
+  l.innerHTML=`${t('reached')}: <em></em>`;l.querySelector('em').textContent=name;
+  const h=$('.stages .here'),c=$('#stages');if(h&&c){const left=h.offsetLeft-c.clientWidth/2+h.offsetWidth/2;c.scrollLeft=L?left-c.scrollWidth+c.clientWidth:left}
+}
+function showPop(k){
+  const p=$('#pop');let h='';
+  if(/^\d+$/.test(k)){const i=+k,r=R[i];h=`<div class="roof" style="--c:${r.c}"><span class="lv">LV ${i+1}</span><span class="world">${r.w[L]}</span>${ico(r.ic)}</div><div class="pb"><h3>${r.n[L]}</h3><p class="role">${r.ro[L]}</p><p class="when">${r.d[L]} · ${dur(r.m)}</p>${r.b?`<div class="boss" style="margin-top:10px"><b>Boss</b>${r.b[L]}</div>`:''}<ul class="tro">${r.t.slice(0,3).map(x=>`<li>${x[L]}</li>`).join('')}</ul><div class="chips">${r.s.map(s=>`<span class="chip">${SK[s][L]}</span>`).join('')}</div>`}
+  else if(k==='side'){h=`<div class="roof" style="--c:#c4b5fd"><span class="lv">✦</span><span class="world">${t('sideT')}</span>${ico('portal')}</div><div class="pb"><p class="when">${t('sideP')}</p><div class="sgrid">${SQ.map(q=>`<div class="sq"><b>${q.n[L]}</b><span>${q.ro[L]}</span><span>${q.d[L]}</span></div>`).join('')}</div>`}
+  else{h=`<div class="roof" style="--c:#ffc23d"><span class="lv">★</span><span class="world">${t('sumT')}</span>${ico('castle')}</div><div class="pb"><p>${t('sumP')}</p>`}
+  h+=`<div class="pacts"><button type="button" class="go">${k==='sum'?t('toSum'):t('go')}</button><button type="button" class="px">${t('close')}</button></div></div>`;
+  p.innerHTML=h;p.classList.add('on');sfx('pop');
+  p.querySelector('.go').onclick=()=>goRoom(k);p.querySelector('.px').onclick=closePop;
+  document.documentElement.style.setProperty('--th',($('.top').getBoundingClientRect().bottom+8)+'px');
+}
+function closePop(){$('#pop').classList.remove('on')}
+document.addEventListener('click',e=>{if($('#pop').classList.contains('on')&&!e.target.closest('#pop')&&!e.target.closest('.stab'))closePop()});
+
+let IS=0,ITM=null,TYP=null;
+function intro(){closePop();$('#intro').classList.add('on');$('#ilines').innerHTML='';IS=0;sfx('chirp');nextLine();$('#iNext').focus()}
+function typeIn(p,x){clearInterval(TYP);if(RM){p.textContent=x;return}let n=0;TYP=setInterval(()=>{n+=2;p.textContent=x.slice(0,n);if(n>=x.length)clearInterval(TYP)},16)}
+function nextLine(){
+  clearTimeout(ITM);const ls=IL[L];
+  if(IS>=ls.length){closeIntro();$('#map').scrollIntoView({behavior:RM?'auto':'smooth'});return}
+  const prev=$('#ilines').lastElementChild;if(prev)prev.textContent=ls[IS-1];
+  const p=document.createElement('p');$('#ilines').appendChild(p);typeIn(p,ls[IS]);if(SND)speak(ls[IS],'buttery');sfx('pop');
+  IS++;$('#iNext').textContent=IS>=ls.length?t('iGo'):t('iNext');
+  if(IS<ls.length)ITM=setTimeout(nextLine,SND?5200:3400);
+}
+function closeIntro(){clearTimeout(ITM);clearInterval(TYP);$('#intro').classList.remove('on');hush()}
+$('#iNext').onclick=nextLine;$('#iX').onclick=closeIntro;$('#iAsk').onclick=()=>{closeIntro();openChat()};
+$('#intro').onclick=e=>{if(e.target.id==='intro')closeIntro()};
+$('.hchar').onclick=intro;
+
+function chartSvg(el,pts,yMax,col,labs,band){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const m={l:30,r:16,t:30,b:band?64:32},x=v=>m.l+(v-2013)/(2027-2013)*(W-m.l-m.r),y=v=>m.t+(1-v/yMax)*(H-m.t-m.b);
+  let g='';for(let v=0;v<=yMax;v+=2)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1d1a33" stroke-opacity=".12"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5d5874">${v}</text>`;
+  const st=W<520?4:2;for(let v=2014;v<=2026;v+=st)g+=`<text x="${x(v)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="#5d5874">${v}</text>`;
+  const nx=i=>x(i<pts.length-1?pts[i+1].x:NOW);
+  let a=`M${x(pts[0].x)},${y(0)}`,ln=`M${x(pts[0].x)},${y(pts[0].v)}`;
+  pts.forEach((p,i)=>{a+=` V${y(p.v)} H${nx(i)}`;if(i)ln+=` V${y(p.v)}`;ln+=` H${nx(i)}`});a+=` V${y(0)} Z`;
+  g+=`<path d="${a}" fill="${col}" fill-opacity=".2"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>{g+=`<circle cx="${x(p.x)}" cy="${y(p.v)}" r="5.5" fill="#fff" stroke="${col}" stroke-width="3"><title>${p.t}</title></circle>`});
+  labs.forEach(o=>{const p=pts[o.i];g+=`<text x="${o.end?nx(o.i)-2:x(p.x)}" y="${o.below?y(p.v)+22:y(p.v)-12}" text-anchor="${o.end?'end':'start'}" font-size="13" font-weight="700" fill="#1d1a33" style="paint-order:stroke;stroke:#f7ecd8;stroke-width:4px">${o.s}</text>`});
+  if(band)band.forEach(s=>{const x0=x(s.a),x1=x(s.b),yy=H-m.b+30;g+=`<rect x="${x0}" y="${yy}" width="${Math.max(0,x1-x0-2)}" height="24" rx="6" fill="${s.c}" stroke="#1d1a33" stroke-width="1.5"/>`;if(x1-x0>64)g+=`<text x="${(x0+x1)/2}" y="${yy+16.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d1a33">${s.l}</text>`});
+  el.querySelector('svg').innerHTML=g;
+}
+function drawGrowth(){
+  const A=R.map((r,i)=>({x:YS[i],v:r.s.length,t:r.n[0]+' · '+r.ro[0]}));
+  chartSvg($('#gA'),A,10,'#ff5a4e',[{i:0,s:SHORT[0][L],below:1},{i:4,s:SHORT[4][L]},{i:7,s:SHORT[7][L]+' · '+A[7].v,end:1}],[{a:2013.6,b:2017.7,l:L?'محاسب':'Accountant',c:'#bfe6f7'},{a:2017.7,b:2022.85,l:'Senior',c:'#d9ccff'},{a:2022.85,b:NOW,l:L?'مشرف':'Supervisor',c:'#ffe08a'}]);
+  const seen=new Set(),B=R.map((r,i)=>{r.s.forEach(s=>seen.add(s));return{x:YS[i],v:seen.size,t:r.n[0]+': '+seen.size}});
+  const top=Math.ceil((B[B.length-1].v+2)/2)*2;
+  chartSvg($('#gB'),B,top,'#0f8f8a',[{i:0,s:B[0].v+' '+t('sk'),below:1},{i:B.length-1,s:B[B.length-1].v+' '+t('sk'),end:1}],null);
+}
+const gro=new ResizeObserver(()=>drawGrowth());gro.observe($('#gA'));gro.observe($('#gB'));
+
+let SND=false,AC=null,TTS=null;
+(async()=>{try{if(window.claude&&window.claude.use)TTS=await window.claude.use('tts')}catch(e){TTS=null}})();
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f1,f2,d,type,vol,dl){const a=ac();if(!a)return;const t0=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.12,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+.03)}
+function noise(d,f1,f2,vol){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const src=a.createBufferSource();src.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.setValueAtTime(f1,a.currentTime);f.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);const g=a.createGain();g.gain.value=vol;src.connect(f);f.connect(g);g.connect(a.destination);src.start()}
+function sfx(k){if(!SND)return;try{if(k==='door'){noise(.75,260,1100,.6);tone(95,55,.3,'sine',.25,.6)}else if(k==='spark'){[1047,1319,1568,2093].forEach((f,i)=>tone(f,f*1.01,.2,'triangle',.07,i*.07))}else if(k==='pop'){tone(480,900,.09,'sine',.07)}else if(k==='step'){tone(170,110,.05,'square',.02)}else if(k==='chirp'){tone(700,1200,.08,'square',.04);tone(1000,1700,.08,'square',.04,.1)}}catch(e){}}
+async function speak(x,voice){
+  const lang=/[\u0600-\u06FF]/.test(x)?'ar':'en';
+  if(TTS){try{await TTS.speak(x,{voice:voice||'rounded',language:lang});return}catch(e){if(e&&e.code==='not_granted')TTS=null;else return}}
+  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=lang==='ar'?'ar-EG':'en-US';const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.pitch=voice==='rounded'?1.35:1;speechSynthesis.speak(u)}}catch(e){}
+}
+function hush(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function spkBtn(el,x){const b=document.createElement('button');b.type='button';b.className='spk';b.textContent='▶ '+t('listen');b.onclick=()=>{ac();speak(x,'rounded')};el.appendChild(b)}
+function sndLbl(){const b=$('#snd');b.querySelector('span').textContent=SND?t('sndOn'):t('sndOff');b.setAttribute('aria-pressed',SND?'true':'false')}
+$('#snd').onclick=()=>{SND=!SND;if(SND){ac();sfx('chirp')}else hush();sndLbl()};
+render();
+}
+</script>
+</body>
+</html>
