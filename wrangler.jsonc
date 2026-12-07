@@ -3,5 +3,6 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/Index.html", "/Index"] },
-  "ai": { "binding": "AI" }
+  "ai": { "binding": "AI" },
+  "vars": { "ELEVENLABS_VOICE_ID": "UR972wNGq3zluze0LoIp" }
 }
